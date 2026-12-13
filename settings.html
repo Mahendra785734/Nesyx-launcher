@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17121f">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-<link rel="stylesheet" href="css/launcher.css?v=50">
+<link rel="stylesheet" href="css/launcher.css?v=51">
 <script>document.documentElement.classList.add("boot");setTimeout(function(){document.documentElement.classList.remove("boot")},2500);try{var n=navigator,pf=localStorage.getItem("featherapp.perf")||"auto";if(pf==="on"||pf==="auto"&&(localStorage.getItem("featherapp.slow")==="1"||n.deviceMemory&&n.deviceMemory<=4||n.hardwareConcurrency&&n.hardwareConcurrency<=2||n.connection&&n.connection.saveData))document.documentElement.classList.add("lite")}catch(e){}try{if(localStorage.getItem("eag.theme")==="oled")document.documentElement.setAttribute("data-theme","oled");var b=localStorage.getItem("eag.bg");if(b&&b!=="classic")document.documentElement.setAttribute("data-bg",b)}catch(e){}</script>
 </head>
 <body data-page="settings" data-bg="images/home-bg.png">
@@ -69,6 +69,21 @@
         <div class="field" style="margin-bottom:0"><span class="lab" id="bgLab">Background</span>
           <div class="bgpick" id="bgPick" role="group" aria-labelledby="bgLab"></div>
           <p>The picture behind the launcher on every page.</p></div>
+      </div>
+      <div class="panel gset" id="game">
+        <h2>Game settings</h2>
+        <p>Mouse, video, sound and keybinds for every client. Change them here or in any game's Options menu, and every other client picks them up the next time it starts.</p>
+        <p class="gsNote" id="gsNote"></p>
+        <h3>Mouse and controls</h3>
+        <div class="gsGrid" id="gsMouse"></div>
+        <h3>Video</h3>
+        <div class="gsGrid" id="gsVideo"></div>
+        <h3>Sound</h3>
+        <div class="gsGrid" id="gsSound"></div>
+        <h3>Keybinds</h3>
+        <p class="gsHint">Click a key, then press the new key or mouse button. Esc puts it back to how it was.</p>
+        <div class="gsKeys" id="gsKeys"></div>
+        <div class="gsFoot"><button class="btn ghost sm" type="button" id="gsReset">Reset to defaults</button></div>
       </div>
     </section>
   </div>
@@ -190,6 +205,94 @@ $("#pfpIn").addEventListener("change", e => {
 });
 $("#pfpDel").addEventListener("click", () => { try { localStorage.removeItem("eag.avatar"); } catch (e) {} renderUser(); renderPfp(); toast("Profile picture removed"); });
 renderPfp();
+/* Game settings: shared by every client (js/gamesettings.js) */
+{
+  const G = () => window.FGame;
+  const pct = v => Math.round(v * 100) + "%";
+  /* [setting, label, min, max, step, how the value reads] */
+  const SLIDERS = {
+    gsMouse: [["mouseSensitivity", "Sensitivity", 0, 1, .01, v => v === 0 ? "*yawn*" : v === 1 ? "HYPERSPEED!!!" : pct(v * 2)]],
+    gsVideo: [["fov", "FOV", 30, 110, 1, v => v === 70 ? "Normal" : v === 110 ? "Quake Pro" : String(v)],
+      ["gamma", "Brightness", 0, 1, .01, v => v === 0 ? "Moody" : v === 1 ? "Bright" : "+" + Math.round(v * 100) + "%"],
+      ["renderDistance", "Render distance", 2, 32, 1, v => v + " chunks"],
+      ["maxFps", "Max framerate", 10, 260, 10, v => v >= 260 ? "Unlimited" : v + " fps"]],
+    gsSound: null
+  };
+  const TOGGLES = {
+    gsMouse: [["invertYMouse", "Invert mouse"], ["autoJump", "Auto-jump (1.12 and newer)"]],
+    gsVideo: [["vsync", "VSync"], ["bobView", "View bobbing"], ["smoothLighting", "Smooth lighting"], ["entityShadows", "Entity shadows"]]
+  };
+  const CHOICES = {
+    gsVideo: [["guiScale", "GUI scale", [[0, "Auto"], [1, "Small"], [2, "Normal"], [3, "Large"]]],
+      ["fancyGraphics", "Graphics", [[false, "Fast"], [true, "Fancy"]]],
+      ["clouds", "Clouds", [["off", "Off"], ["fast", "Fast"], ["fancy", "Fancy"]]],
+      ["particles", "Particles", [[0, "All"], [1, "Decreased"], [2, "Minimal"]]]]
+  };
+  const SOUND_NAMES = {master: "Master volume", music: "Music", record: "Jukebox / note blocks", weather: "Weather", block: "Blocks", hostile: "Hostile creatures",
+    neutral: "Friendly creatures", player: "Players", ambient: "Ambient / environment", voice: "Voice / speech"};
+  let busy = 0;
+  const save = (k, v) => { clearTimeout(busy); const ch = {[k]: v}; G().set(ch).then(note); busy = setTimeout(() => toast("Game settings saved"), 400); };
+  function draw(){
+    const v = G().get();
+    for (const id of ["gsMouse", "gsVideo", "gsSound"]) {
+      const sl = id === "gsSound" ? G().SOUNDS.map(s => ["vol_" + s, SOUND_NAMES[s] || s, 0, 1, .01, x => x === 0 ? "Off" : pct(x)]) : SLIDERS[id];
+      let h = sl.map(([k, lab, min, max, step, fmt]) => `<label class="gsRow"><span>${esc(lab)}: <b data-out="${k}">${esc(fmt(v[k]))}</b></span>
+        <input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${v[k]}"></label>`).join("");
+      h += (CHOICES[id] || []).map(([k, lab, opts]) => `<div class="gsRow"><span>${esc(lab)}</span><div class="seg" role="group" aria-label="${esc(lab)}">${opts.map(([val, t]) =>
+        `<button type="button" data-k="${k}" data-v='${JSON.stringify(val)}' aria-pressed="${v[k] === val}">${esc(t)}</button>`).join("")}</div></div>`).join("");
+      h += (TOGGLES[id] || []).map(([k, lab]) => `<div class="gsRow gsTog"><span>${esc(lab)}</span><button type="button" class="tog" role="switch" data-k="${k}" aria-checked="${!!v[k]}" aria-label="${esc(lab)}"><span></span></button></div>`).join("");
+      const el = $("#" + id); el.innerHTML = h;
+      el._fmt = Object.fromEntries(sl.map(r => [r[0], r[5]]));
+    }
+    $("#gsKeys").innerHTML = G().KEYBINDS.map(([k, lab]) => `<div class="gsKey"><span>${esc(lab)}</span><button type="button" class="btn ghost sm" data-key="${k}">${esc(G().keyLabel(v[k]))}</button></div>`).join("");
+  }
+  function note(r){
+    r = r || {};
+    $("#gsNote").textContent = r.places ? "These stay in step with every client that has saved its options in this browser. A client you haven't opened yet gets them once it has saved its own options (most do the first time they start)."
+      : "No client has saved its options in this browser yet. Open any client once, and from then on it shares these settings.";
+  }
+  const grid = $("#game");
+  grid.addEventListener("input", e => {
+    const t = e.target; if (t.type !== "range") return;
+    const k = t.dataset.k, box = t.closest(".gsGrid"), out = grid.querySelector(`[data-out="${k}"]`);
+    if (out && box._fmt[k]) out.textContent = box._fmt[k](+t.value);
+  });
+  grid.addEventListener("change", e => { const t = e.target; if (t.type === "range") save(t.dataset.k, +t.value); });
+  grid.addEventListener("click", e => {
+    const b = e.target.closest("button[data-k]"); if (!b) return;
+    if (b.classList.contains("tog")) { const on = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", on); save(b.dataset.k, on); return; }
+    b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    save(b.dataset.k, JSON.parse(b.dataset.v));
+  });
+  /* key picker: the next key or mouse button pressed becomes the keybind */
+  let picking = null;
+  function stopPick(){ if (!picking) return; picking.classList.remove("picking"); picking.textContent = G().keyLabel(G().get()[picking.dataset.key]); picking = null; }
+  $("#gsKeys").addEventListener("click", e => {
+    const b = e.target.closest("[data-key]"); if (!b || picking === b || b.dataset.just) return;
+    stopPick(); picking = b; b.classList.add("picking"); b.textContent = "Press a key...";
+  });
+  addEventListener("keydown", e => {
+    if (!picking) return;
+    e.preventDefault(); e.stopPropagation();
+    const b = picking;
+    if (e.key === "Escape") { stopPick(); return; }
+    const name = G().keyFromEvent(e); if (!name) return;
+    picking = null; b.classList.remove("picking"); b.textContent = G().keyLabel(name); save(b.dataset.key, name);
+  }, true);
+  /* while picking, a mouse button on the same box becomes the keybind; a click anywhere else cancels */
+  addEventListener("mousedown", e => {
+    if (!picking) return;
+    if (e.target.closest("[data-key]") !== picking) { stopPick(); return; }
+    e.preventDefault();
+    const b = picking, name = G().keyFromEvent(e);
+    picking = null; b.classList.remove("picking"); b.textContent = G().keyLabel(name); save(b.dataset.key, name);
+    b.dataset.just = "1"; setTimeout(() => { delete b.dataset.just; }, 400);
+  }, true);
+  $("#gsKeys").addEventListener("contextmenu", e => { if (e.target.closest("[data-key]")) e.preventDefault(); });
+  $("#gsReset").addEventListener("click", () => { G().reset().then(r => { draw(); note(r); toast("Game settings reset"); }); });
+  const go = () => { draw(); G().ready.then(r => { draw(); note(r); }); document.addEventListener("feather-gamesettings", draw); };
+  if (window.FGame) go(); else { const sc = document.querySelector('script[src^="js/gamesettings.js"]'); (sc || document.head).addEventListener("load", go, {once: true}); if (!sc) { const s2 = document.createElement("script"); s2.src = "js/gamesettings.js?v=1"; s2.onload = go; document.head.appendChild(s2); } }
+}
 /* Google account: shown only once sign-in is set up (js/account-config.js) */
 function renderAcct(){
   const a = window.EAG_ACCOUNT; if (!a || !a.enabled) return;
