@@ -90,7 +90,6 @@ const APP = matchMedia("(display-mode: standalone), (display-mode: window-contro
 const ICON = {
   user:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6z"/></svg>',
   home:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10v10h6v-6h6v6h6V10z"/></svg>',
-  install:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 3h2v9.2l3.3-3.3 1.4 1.4L12 16 6.3 10.3l1.4-1.4 3.3 3.3zM4 15h2v4h12v-4h2v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>',
   grid:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg>',
   gear:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7"/></svg>',
   info:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m-1 8h2v8h-2zm0-4h2v2h-2z"/></svg>',
@@ -116,8 +115,7 @@ app.insertAdjacentHTML("afterbegin", `
     <div class="navg">
     <div class="rgroup"><a class="ibtn" href="index.html" aria-label="Home" data-tip="Home"${cur("home")}>${ICON.home}</a></div>
     <div class="rgroup">
-      <a class="ibtn" href="versions.html" aria-label="All versions" data-tip="All versions"${cur("versions") || cur("client")}>${ICON.grid}</a>
-      <a class="ibtn" href="installations.html" aria-label="Installations" data-tip="Installations"${cur("installations")}>${ICON.install}</a>
+      <a class="ibtn" href="versions.html" aria-label="All versions" data-tip="All versions"${cur("versions") || cur("client") || cur("installations")}>${ICON.grid}</a>
       <button class="ibtn" type="button" id="railNews" aria-label="Update log" data-tip="Update log">${ICON.log}</button>
       <a class="ibtn" href="discover.html" aria-label="Discover mods, texture packs and servers" data-tip="Discover content"${cur("discover") || cur("servers")}>${ICON.discover}</a>
     </div>
@@ -383,7 +381,7 @@ if ($("#instApp")) $("#instApp").addEventListener("click", async () => {
   else slow("Use the install icon in the address bar, or the browser menu's Install option. If your browser has neither, open the site in Chrome or Edge");
 });
 /* search (Ctrl K), What's new and Report a problem: js/extras.js */
-{ const sc = document.createElement("script"); sc.src = "js/extras.js?v=7"; document.head.appendChild(sc); }
+{ const sc = document.createElement("script"); sc.src = "js/extras.js?v=8"; document.head.appendChild(sc); }
 /* play counter (js/plays.js) */
 if (!window.L_countPlay) { const sc = document.createElement("script"); sc.src = "js/plays.js?v=4"; document.head.appendChild(sc); }
 /* friends and online status (js/friends.js) */

@@ -22,7 +22,7 @@ const L = window.L, {$, $$, esc, slug, list, byId, state, store, build, bName, t
 
 const NEWS = [
   {id: "2026-12-13-installations", title: "Installations", items: [
-    "New Installations page (the download button in the sidebar): install the versions you want, and they show up on the Versions page.",
+    "New Installations page (the + Installations button on the Versions page): install the versions you want, and they show up on the Versions page.",
     "The Java list now keeps the main versions. 26.1.2, 1.9.4, 1.7.10, 1.6.4 and the other older ones moved to Installations, one click to install again.",
     "New clients will show up on Installations too, so the lists stay tidy."
   ]},
