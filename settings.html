@@ -22,6 +22,11 @@
     <section class="page">
       <h1 class="h">Settings</h1>
       <p class="lead" id="lead">Saved in this browser only.</p>
+      <div class="itabs" id="setTabs" role="tablist" aria-label="Settings">
+        <button type="button" role="tab" id="tabL" aria-controls="paneL" aria-selected="true" data-tab="launcher">Launcher</button>
+        <button type="button" role="tab" id="tabG" aria-controls="paneG" aria-selected="false" data-tab="game" tabindex="-1">In-game</button>
+      </div>
+      <div id="paneL" role="tabpanel" aria-labelledby="tabL">
       <div class="panel acct" id="acct" hidden>
         <div class="acctRow">
           <span class="pfpPrev" id="acctPic"></span>
@@ -70,6 +75,8 @@
           <div class="bgpick" id="bgPick" role="group" aria-labelledby="bgLab"></div>
           <p>The picture behind the launcher on every page.</p></div>
       </div>
+      </div>
+      <div id="paneG" role="tabpanel" aria-labelledby="tabG" hidden>
       <div class="panel gset" id="game">
         <h2>Game settings</h2>
         <p>Mouse, video, sound and keybinds for every client. Change them here or in any game's Options menu, and every other client picks them up the next time it starts.</p>
@@ -84,6 +91,7 @@
         <p class="gsHint">Click a key, then press the new key or mouse button. Esc puts it back to how it was.</p>
         <div class="gsKeys" id="gsKeys"></div>
         <div class="gsFoot"><button class="btn ghost sm" type="button" id="gsReset">Reset to defaults</button></div>
+      </div>
       </div>
     </section>
   </div>
@@ -205,6 +213,22 @@ $("#pfpIn").addEventListener("change", e => {
 });
 $("#pfpDel").addEventListener("click", () => { try { localStorage.removeItem("eag.avatar"); } catch (e) {} renderUser(); renderPfp(); toast("Profile picture removed"); });
 renderPfp();
+/* Two pages: Launcher and In-game (settings.html#game opens the second) */
+{
+  const tabs = $$("#setTabs [role=tab]");
+  function showTab(name, focus){
+    tabs.forEach(t => { const on = t.dataset.tab === name; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; $("#" + t.getAttribute("aria-controls")).hidden = !on; if (on && focus) t.focus(); });
+    history.replaceState(null, "", name === "game" ? "#game" : location.pathname + location.search);
+  }
+  $("#setTabs").addEventListener("click", e => { const t = e.target.closest("[role=tab]"); if (t) showTab(t.dataset.tab); });
+  $("#setTabs").addEventListener("keydown", e => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const i = tabs.findIndex(t => t.getAttribute("aria-selected") === "true");
+    showTab(tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length].dataset.tab, true);
+  });
+  if (location.hash === "#game") showTab("game");
+  addEventListener("hashchange", () => showTab(location.hash === "#game" ? "game" : "launcher"));
+}
 /* Game settings: shared by every client (js/gamesettings.js) */
 {
   const G = () => window.FGame;
