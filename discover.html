@@ -78,7 +78,7 @@
         </div>
         <label class="vsort"><span class="sr">Sort</span><select id="psort"><option value="downloads">Most downloaded</option><option value="follows">Most followed</option><option value="updated">Recently updated</option><option value="newest">Newest</option><option value="relevance">Best match</option></select></label>
       </div>
-      <p class="mcredit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8h.01M11 12h1v5h1"/></svg><span><b>Only packs that work in Eaglercraft are shown:</b> each one is made for the version you pick, and packs that need OptiFine, shaders, connected textures, custom models or mods are left out. Packs and downloads come straight from <a href="https://modrinth.com" target="_blank" rel="noopener">Modrinth</a>. FeatherLauncher doesn't host or change them. To use one: download the .zip, then in Eaglercraft open Options, Resource Packs, and add it.</span></p>
+      <p class="mcredit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8h.01M11 12h1v5h1"/></svg><span><b>Only packs that work in Eaglercraft are shown:</b> each one is made for the version you pick, and packs that need OptiFine, shaders, connected textures, custom models or mods are left out. Packs and downloads come straight from <a href="https://modrinth.com" target="_blank" rel="noopener">Modrinth</a>. FeatherLauncher doesn't host or change them. To use one: download the .zip, then in Eaglercraft open Options, Resource Packs (Texture Packs on Beta and older), and add it.</span></p>
       <p class="snote" id="psnote" role="status">Loading texture packs from Modrinth...</p>
       <div class="mgrid" id="pmgrid"></div>
       <div class="smore" id="pmore" hidden><button class="sdet" type="button" id="pmoreBtn">Load more</button></div>
@@ -178,19 +178,40 @@ load();
    newest file made for that version and opens it; the pack page is always one click away. */
 const {$, esc, toast, store} = window.L;
 const API = "https://api.modrinth.com/v2";
-/* Only the Minecraft versions FeatherLauncher hosts. Each lists the Modrinth versions that share its pack format,
-   so a pack made for 1.8.9 counts for Eaglercraft 1.8.8. */
-const VERS = {"1.8": ["1.8", "1.8.8", "1.8.9"], "1.12": ["1.12", "1.12.1", "1.12.2"], "1.14": ["1.14", "1.14.1", "1.14.2", "1.14.3", "1.14.4"],
-              "1.6": ["1.6.1", "1.6.2", "1.6.4"], "1.5": ["1.5", "1.5.1", "1.5.2"]};
+/* Every Eaglercraft version FeatherLauncher hosts (from js/clients.js), so new versions show up here on their own.
+   mv is the Modrinth versions that share its pack format, so a pack made for 1.8.9 counts for Eaglercraft 1.8.8.
+   Texture packs only exist from Alpha 1.2.2 on, and Bedrock packs (.mcpack) aren't on Modrinth, so those get no packs. */
+const NOPACKS = ["indev", "classic", "pre-classic", "alpha-1.0", "bedrock"];
+const EXTRA = {"1.8.8": ["1.8.9"], "b1.7.3": ["b1.7", "b1.7.2"], "b1.3": ["b1.3b", "b1.3_01"]};
+function mvers(id){
+  if (NOPACKS.includes(id)) return [];
+  const m = /^1\.(\d+)(?:\.(\d+))?$/.exec(id), out = [];
+  /* up to 1.19 every patch of a line reads the same packs; newer lines changed pack format between patches */
+  if (m && +m[1] < 20){ const line = "1." + m[1]; out.push(line); for (let i = 1; i <= +(m[2] || 0); i++) out.push(line + "." + i); }
+  else out.push(id);
+  return out.concat(EXTRA[id] || []);
+}
+/* newest first: numbered releases, then Beta, Alpha, Indev, Classic, Pre-Classic, Bedrock */
+const KIND = id => /^\d/.test(id) ? 0 : /^b\d/.test(id) ? 1 : /^a\d|^alpha/.test(id) ? 2 : {indev: 3, classic: 4, "pre-classic": 5}[id] || 6;
+const NUMS = id => (id.match(/\d+/g) || []).map(Number);
+function newer(x, y){
+  if (KIND(x) !== KIND(y)) return KIND(x) - KIND(y);
+  const a = NUMS(x), b = NUMS(y);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) if ((a[i] || 0) !== (b[i] || 0)) return (b[i] || 0) - (a[i] || 0);
+  return 0;
+}
+const VLIST = (window.VERSIONS || []).filter(v => v.group === "vanilla").map(v => {
+  const mv = mvers(v.id);
+  return {id: v.id, name: v.title, mv, bedrock: v.edition === "bedrock", note: !mv.length ? "No packs" : v.id === "1.8.8" ? "Most clients" : v.tag || ""};
+}).sort((x, y) => newer(x.id, y.id));
 /* Eaglercraft can't run these: Modrinth tags for packs that need mods or core shaders */
 const NO_CATS = ["modded", "core-shaders"];
 /* and packs whose own text says they need OptiFine, shaders, CTM/CIT/CEM, or a mod loader */
 const NEEDS = /\b(optifine|optfine|shaders?|iris|sodium|connected textures?|ctm|cit|cem|emissive|custom entity models?|fabric|forge|quilt|polytone|entity texture features|etf|emf|continuity)\b/i;
 const fits = h => !(h.categories || []).some(c => NO_CATS.includes(c)) && !NEEDS.test(h.title + " " + h.description);
-/* the version list in the picker, newest first; note is shown beside the name */
-const VLIST = [{id: "1.14", name: "1.14.4"}, {id: "1.12", name: "1.12.2"}, {id: "1.8", name: "1.8.8", note: "Most clients"},
-               {id: "1.6", name: "1.6.4"}, {id: "1.5", name: "1.5.2"}];
-let pv = VLIST.find(v => v.id === store.get("eag.packver")) || VLIST[2];
+/* the saved pick; older saves used "1.8" for 1.8.8 */
+const saved = store.get("eag.packver") || "1.8.8";
+let pv = VLIST.find(v => v.id === saved) || VLIST.find(v => v.id.startsWith(saved + ".")) || VLIST.find(v => v.id === "1.8.8") || VLIST[0];
 const PER = 24;
 let hits = [], offset = 0, total = 0, ticket = 0, timer;
 const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : String(n);
@@ -212,10 +233,16 @@ function card(h, i){
 }
 
 async function load(more){
-  const my = ++ticket, ver = pv.id, q = $("#pq").value.trim();
+  const my = ++ticket, q = $("#pq").value.trim();
   if (!more){ hits = []; offset = 0; $("#pmgrid").innerHTML = ""; $("#psnote").textContent = "Loading texture packs from Modrinth..."; }
+  if (!pv.mv.length){
+    $("#pmore").hidden = true;
+    $("#psnote").textContent = pv.bedrock ? "Modrinth doesn't have Bedrock texture packs (they're .mcpack files), so there's nothing to show for Bedrock yet. Pick a Java version to see packs."
+      : `${pv.name} came out before Minecraft had texture packs, so there are none to show. Pick Alpha 1.2.6 or newer to see packs.`;
+    return;
+  }
   const facets = [["project_type:resourcepack"]];
-  facets.push(VERS[ver].map(v => "versions:" + v));
+  facets.push(pv.mv.map(v => "versions:" + v));
   const u = `${API}/search?limit=${PER}&offset=${offset}&index=${$("#psort").value}&facets=${encodeURIComponent(JSON.stringify(facets))}` + (q ? "&query=" + encodeURIComponent(q) : "");
   $("#pmoreBtn").disabled = true;
   try {
@@ -237,7 +264,7 @@ async function load(more){
 }
 
 async function download(h, btn){
-  const ver = VERS[pv.id];
+  const ver = pv.mv;
   btn.disabled = true;
   try {
     const r = await fetch(`${API}/project/${h.project_id}/version?game_versions=${encodeURIComponent(JSON.stringify(ver))}`);
@@ -263,10 +290,10 @@ $("#pq").addEventListener("input", () => { clearTimeout(timer); timer = setTimeo
   const label = () => { q.value = pv.name; };
   function draw(){
     const t = q.value.trim().toLowerCase(), typed = t && t !== pv.name.toLowerCase();
-    shown = VLIST.filter(v => !typed || (v.name + " " + (v.note || "") + " java").toLowerCase().includes(t));
+    shown = VLIST.filter(v => !typed || (v.id + " " + v.name + " " + (v.note || "") + (v.bedrock ? "" : " java")).toLowerCase().includes(t));
     ul.innerHTML = shown.length ? shown.map((v, i) =>
       `<li role="option" id="pvopt${i}" data-i="${i}" aria-selected="${i === active}"${v === pv ? ' class="cur"' : ""}>${esc(v.name)}${v === pv ? "<small>Current</small>" : v.note ? `<small>${esc(v.note)}</small>` : ""}</li>`
-    ).join("") : '<li class="hnone" role="presentation">No versions match that search. Packs are listed for 1.5.2, 1.6.4, 1.8.8, 1.12.2 and 1.14.4.</li>';
+    ).join("") : '<li class="hnone" role="presentation">No versions match that search.</li>';
     q.setAttribute("aria-activedescendant", active >= 0 ? "pvopt" + active : "");
     const a = ul.querySelector('[aria-selected="true"]'); if (a) a.scrollIntoView({block: "nearest"});
   }
