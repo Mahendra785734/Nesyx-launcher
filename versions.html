@@ -26,7 +26,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17121f">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-<link rel="stylesheet" href="css/launcher.css?v=46">
+<link rel="stylesheet" href="css/launcher.css?v=47">
 <script>document.documentElement.classList.add("boot");setTimeout(function(){document.documentElement.classList.remove("boot")},2500);try{var n=navigator,pf=localStorage.getItem("featherapp.perf")||"auto";if(pf==="on"||pf==="auto"&&(localStorage.getItem("featherapp.slow")==="1"||n.deviceMemory&&n.deviceMemory<=4||n.hardwareConcurrency&&n.hardwareConcurrency<=2||n.connection&&n.connection.saveData))document.documentElement.classList.add("lite")}catch(e){}try{if(localStorage.getItem("eag.theme")==="oled")document.documentElement.setAttribute("data-theme","oled");var b=localStorage.getItem("eag.bg");if(b&&b!=="classic")document.documentElement.setAttribute("data-bg",b)}catch(e){}</script>
 </head>
 <body data-page="versions" data-bg="images/home-bg.png">
@@ -40,6 +40,7 @@
             <label class="vsort vedition"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 3 7.5 12 12l9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg><span class="sr">Edition</span><select id="ed"></select></label>
             <label class="vsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="sr">Search versions</span><input id="q" type="search" placeholder="Search versions..." autocomplete="off"></label>
             <label class="vsort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3"/></svg><span class="sr">Sort</span><select id="sort"><option value="pop">Popular</option><option value="new">Newest</option><option value="old">Oldest</option></select></label>
+            <a class="vinst" href="installations.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Installations</a>
           </div>
           <div class="edintro" id="edIntro" hidden></div>
           <div class="gcards" id="gcards"></div>
@@ -61,7 +62,7 @@
               <button type="button" role="radio" data-mode="tab">New tab</button><button type="button" role="radio" data-mode="page">This window</button></div></div>
             <div class="fspace" aria-hidden="true"></div>
             <a class="fplay" id="launch" target="_blank" rel="noopener"><img src="images/logo.png" alt=""><span><b>PLAY</b><small id="fPlaySub"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-            <div class="flinks"><a id="details">Details and downloads</a><button type="button" id="dDl">Download offline</button><button type="button" id="dCopy">Copy play link</button></div>
+            <div class="flinks"><a id="details">Details and downloads</a><button type="button" id="dDl">Download offline</button><button type="button" id="dCopy">Copy play link</button><button type="button" id="dRm" hidden>Remove installation</button></div>
           </div>
         </aside>
       </div>
@@ -72,7 +73,7 @@
       <h2 class="vseoh" id="vseoH">Every Eaglercraft version in FeatherLauncher</h2>
       <p class="lead">Play any of these free in your browser. Most run right inside the launcher; pick WASM for speed or JS for older browsers.</p>
       <div class="panels">
-        <div class="panel"><h3>Eaglercraft Java versions</h3><p>Eaglercraft 26.3, 26.2, 26.1.2, Eaglercraft 1.21.11, EaglercraftX 1.20.6, 1.19.4, 1.16.5, 1.15.2, 1.14.4, 1.13.2, Eaglercraft 1.12.2, EaglercraftX 1.9.4, EaglercraftX 1.8.8, 1.7.10, Eaglercraft 1.6.4, 1.5.2, 1.4.7, 1.3.2, 1.2.5, 1.2.3, 1.1 and 1.0. Older ones too: Beta 1.9, 1.8.1, 1.7.3, 1.6.4, 1.3, 1.1 and 1.0.2, Alpha 1.2.6 and 1.0, Indev, Classic and Pre-Classic.</p></div>
+        <div class="panel"><h3>Eaglercraft Java versions</h3><p>Eaglercraft 26.3, 26.2, Eaglercraft 1.21.11, EaglercraftX 1.20.6, 1.19.4, 1.16.5, 1.15.2, 1.14.4, 1.13.2, Eaglercraft 1.12.2, EaglercraftX 1.8.8, Eaglercraft 1.5.2, Beta 1.7.3, Beta 1.3, Alpha 1.2.6 and Indev. More on the <a href="installations.html">Installations page</a>: 26.1.2, 1.9.4, 1.7.10, 1.6.4, 1.4.7, 1.3.2, 1.2.5, 1.2.3, 1.1, 1.0, Beta 1.9, 1.8.1, 1.6.4, 1.1 and 1.0.2, Alpha 1.0, Classic and Pre-Classic.</p></div>
         <div class="panel"><h3>Eaglercraft clients</h3><p>PvP and modded clients: Dylan Client, Chromium Client, Resent Client, Astra Client, Shadow Client, EaglerForge, Tuff Client, Reflex Client, Pixel Client, EB Client and Modern Client. Hylex clients: Enhanced Client, Modpack Version 1 and Halloween FestiveCraft. Unofficial ports of OneClient, Lunar and Dawn for 26.2.</p></div>
         <div class="panel"><h3>Bedrock and modpacks</h3><p>Eaglercraft Bedrock, plus the official Eagler Modpacks: Ultimate, Explore, Tech, Magic, Sky Factory, Lite and Vanilla+.</p></div>
       </div>
@@ -80,14 +81,14 @@
   </div>
 </div>
 <script src="js/clients.js"></script>
-<script src="js/launcher.js?v=41"></script>
+<script src="js/launcher.js?v=42"></script>
 <script src="js/dropdown.js?v=1"></script>
 <script src="js/client-sizes.js"></script>
 <script src="js/offline.js"></script>
 <script>
 {
-const {$, $$, esc, slug, vers, verOf, setVer, buildsOf, bName, buildSlug, findBuild, playHref, list, byId, bySlug, state, store, build, paint, setBg, setStatus, launch, toast, renderUser, ICON, groups} = window.L;
-let sel = byId(store.get("eag.sel")) || state.home;
+const {$, $$, esc, slug, vers, verOf, setVer, buildsOf, bName, buildSlug, findBuild, playHref, list, byId, bySlug, state, store, build, paint, setBg, setStatus, launch, toast, renderUser, ICON, groups, installs, shown} = window.L;
+let sel = [byId(store.get("eag.sel")), state.home, list[0]].find(v => v && shown(v));
 const order = new Map(list.map((v, i) => [v, i]));
 /* sort key for a vanilla version from its id: era (release 5, Beta 4, Alpha 3, Indev 2, Classic 1, Pre-Classic 0), then the numbers */
 function vkey(v){
@@ -104,7 +105,7 @@ function vkey(v){
 function sorted(){
   const q = $("#q").value.trim().toLowerCase(), s = $("#sort").value;
   const ed = $("#ed").value;
-  const out = list.filter(v => (v.edition || "java") === ed && (!q || (v.title + " " + v.name + " " + v.desc).toLowerCase().includes(q)));
+  const out = list.filter(v => shown(v) && (v.edition || "java") === ed && (!q || (v.title + " " + v.name + " " + v.desc).toLowerCase().includes(q)));
   /* "Newest" puts the vanilla versions in game-version order (26.3 first, Pre-Classic last); other clients
      follow the order in js/clients.js (newest first), so put a new client at the top of its group there */
   const byVer = (a,b) => { const x = vkey(a), y = vkey(b);
@@ -120,7 +121,7 @@ const soon = (v, ver) => v.builds.filter(b => b.ver === ver).every(b => !b.local
 /* edition dropdown and names come from window.EDITIONS in js/clients.js */
 const EDS = window.EDITIONS || [{id:"java", name:"Java"}, {id:"bedrock", name:"Bedrock"}, {id:"modded", name:"Modded"}];
 const ED_NAME = Object.fromEntries(EDS.map(e => [e.id, e.name]));
-const edCount = id => list.filter(v => (v.edition || "java") === id).length;
+const edCount = id => list.filter(v => shown(v) && (v.edition || "java") === id).length;
 $("#ed").innerHTML = EDS.map(e => { const n = edCount(e.id); return `<option value="${esc(e.id)}" data-hint="${n ? n + (n === 1 ? " client" : " clients") : "Coming soon"}">${esc(e.name)}</option>`; }).join("");
 const creditHTML = o => `${o.credit ? "By " + esc(o.credit) : ""}${o.credit && o.site ? " · " : ""}${o.site ? `<a href="${esc(o.site)}" target="_blank" rel="noopener">${esc(o.site.replace(/^https?:\/\/|\/$/g, ""))}</a>` : ""}`;
 function renderIntro(){
@@ -197,6 +198,7 @@ function renderPanel(fade){
   $("#dDl").hidden = !L_offline.can(b);
   $("#fPlaySub").textContent = v.title.replace(/^BETA/, "Beta").replace(/^ALPHA/, "Alpha") + (one ? "" : " · " + (b.label === "WASM" ? "WebAssembly" : "JavaScript"));
   $("#dCopy").hidden = !b.play;
+  $("#dRm").hidden = !v.catalog;
   $("#launch").href = playHref(v, b);
   $("#details").href = "client.html#" + slug(v.id);
   $("#dImg").hidden = !v.image; $("#dArt").hidden = !!v.image;
@@ -229,6 +231,7 @@ document.addEventListener("click", e => {
   const t = e.target.closest("button,a"); if (!t) return;
   if (t.dataset.ver) setVer(byId(t.dataset.sel || t.dataset.go), t.dataset.ver);
   if (t.dataset.sel) select(t.dataset.sel);
+  if (t.id === "dRm"){ const v = sel; installs.remove(v.id); toast(v.name + " removed. Add it again from Installations"); return; }
   if (t.id === "dDl") offlineDl(sel, build(sel), t);
   if (t.dataset.go){ const v = byId(t.dataset.go); if (v !== sel || t.dataset.ver) select(v.id); launch(v, build(v), e); }
   if (t.id === "launch") launch(sel, build(sel), e);
@@ -236,6 +239,8 @@ document.addEventListener("click", e => {
   if (t.dataset.mode && t.dataset.mode !== state.mode){ state.mode = t.dataset.mode; store.set("eag.mode", state.mode); renderCards(); renderPanel(); toast(state.mode === "page" ? "Games open inside the launcher" : "Games open in a new tab"); }
   if (t.id === "dCopy"){ const u = new URL(build(sel).play, location.href).href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast("Play link copied"), () => toast(u)); }
 });
+/* an installation added or removed (here, or synced from the account): redraw, and move off a removed one */
+document.addEventListener("eag-installs", () => { if (!shown(sel)){ sel = sorted()[0] || [state.home, list[0]].find(shown); store.set("eag.sel", sel.id); } renderCards(); renderPanel(true); });
 /* versions.html?ed=official opens that list (modpacks.html links here) */
 const edq = new URLSearchParams(location.search).get("ed"), ev = edq || store.get("eag.edition"); if (ED_NAME[ev]) $("#ed").value = ev;
 if (ED_NAME[edq] && (sel.edition || "java") !== edq){ const first = sorted()[0]; if (first) sel = first; }

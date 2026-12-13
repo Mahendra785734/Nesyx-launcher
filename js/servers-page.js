@@ -22,6 +22,7 @@ const named = (sv, f) => f.re.test(sv.desc + " " + sv.name);
 function joinOptions(sv){
   const groups = new Map();
   list.forEach((v, order) => {
+    if (!L.shown(v)) return; /* not added from the Installations page */
     const seen = new Set();
     /* one entry per client and version; the runtime picked in the launcher (WASM or JS) wins */
     for (const b of [...v.builds].sort((x, y) => (y.label === state.pref) - (x.label === state.pref))){

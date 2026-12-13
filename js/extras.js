@@ -21,6 +21,11 @@ window.L_extras = true;
 const L = window.L, {$, $$, esc, slug, list, byId, state, store, build, bName, toast, favs, recent} = L;
 
 const NEWS = [
+  {id: "2026-12-13-installations", title: "Installations", items: [
+    "New Installations page (the download button in the sidebar): add the versions you want, and they show up on the Versions page.",
+    "The Java list now keeps the main versions. 26.1.2, 1.9.4, 1.7.10, 1.6.4 and the other older ones moved to Installations, one click to add back.",
+    "New clients will show up on Installations too, so the lists stay tidy."
+  ]},
   {id: "2026-12-10-dawn", title: "Dawn 26.2", items: [
     "New client: Dawn 26.2 (unofficial port) by the Chromium Client team. Find it under Ported Clients on the Versions page.",
     "Thanks to the Chromium Client team for letting us host it. Visit them at chromiumclient.com."
@@ -138,6 +143,7 @@ function loadData(){
 const PAGES = [
   {t: "Home", s: "Play Now, pinned and recently played", h: "index.html", k: "start main"},
   {t: "All versions", s: "Every version and client", h: "versions.html", k: "clients list"},
+  {t: "Installations", s: "Add more versions and clients", h: "installations.html", k: "install add older versions catalog"},
   {t: "Mods", s: "Discover · Hylex and Eaglerinth", h: "discover.html#mods", k: "discover addons"},
   {t: "Texture packs", s: "Discover · resource packs from Modrinth", h: "discover.html#texture-packs", k: "discover resource packs textures"},
   {t: "Servers", s: "Discover · top Eaglercraft servers", h: "discover.html#servers", k: "discover multiplayer join"},
@@ -167,7 +173,7 @@ function thumb(r){
   if (r.icon) return `<img src="${esc(r.icon)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:${esc(JSON.stringify(r.t.charAt(0)))}}))">`;
   return `<span>${r.glyph || esc(r.t.charAt(0))}</span>`;
 }
-const vRow = (v, sub) => ({g: "Versions and clients", t: v.name, s: sub || [EDN[v.edition || "java"] || "Java", v.builds.length > 1 ? v.builds.length + " builds" : ""].filter(Boolean).join(" · "), h: "client.html#" + slug(v.id), v, fav: {k: "v", id: v.id}});
+const vRow = (v, sub) => ({g: "Versions and clients", t: v.name, s: sub || [EDN[v.edition || "java"] || "Java", v.catalog && !L.installs.has(v.id) ? "on Installations" : "", v.builds.length > 1 ? v.builds.length + " builds" : ""].filter(Boolean).join(" · "), h: "client.html#" + slug(v.id), v, fav: {k: "v", id: v.id}});
 const sRow = (sv, sub) => ({g: "Servers", t: sv.name, s: sub || [sv.players != null ? sv.players.toLocaleString() + " online" : "", (sv.tags || []).slice(0, 2).join(", ")].filter(Boolean).join(" · ") || "Server", h: "discover.html?q=" + encodeURIComponent(sv.name) + "#servers", icon: sv.icon, fav: sv.address ? {k: "s", name: sv.name, address: sv.address, icon: sv.icon || ""} : null});
 function run(){
   const q = norm(srq.value).trim();
