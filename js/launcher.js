@@ -1,9 +1,7 @@
 /* Shared launcher shell: sidebar, top bar, background art, player, settings storage.
    Every page loads clients.js then this file, and sets <body data-page="...">. */
 {
-/* styles for favorites, search, What's new and Report a problem (css/extras.css); the page waits for them below */
-const extrasCss = new Promise(res => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "css/extras.css?v=3";
-  l.onload = l.onerror = res; setTimeout(res, 800); document.head.appendChild(l); });
+/* css/extras.css (favorites, search, What's new, Report a problem) loads with launcher.css through @import */
 /* a brand-new visitor (nothing saved yet), checked before any page saves something; js/extras.js uses it for What's new */
 try { window.L_fresh = !Object.keys(localStorage).some(k => k.startsWith("eag.") || k.startsWith("featherapp.")); } catch (e) { window.L_fresh = false; }
 const $ = s => document.querySelector(s);
@@ -288,24 +286,39 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#player
 
 
 /* ---------- smooth page changes ----------
-   Browsers with cross-page view transitions (recent Chrome/Edge) use the CSS in launcher.css.
-   Others get a quick fade-out here before the next page fades in. Pages are prefetched on hover. */
-const hasVT = false;  /* the artifact preview blocks browser view transitions, so always use our own fade */
-const internal = a => a && a.href && !a.target && a.origin === location.origin && /\.html$/.test(a.pathname) && a.pathname !== location.pathname;
+   Browsers with cross-page view transitions (recent Chrome/Edge, see launcher.css) cross-fade the content there.
+   Others (and inside a frame, where those don't run) get a quick fade-out here while the next page loads, then a fade-in.
+   Performance mode and "reduce motion" switch it off. Pages are fetched ahead when you hover or press a link. */
+const hasVT = "onpagereveal" in window && "CSSViewTransitionRule" in window && window.top === window;
+const vtOn = () => document.documentElement.classList.add("vt"), vtOff = () => document.documentElement.classList.remove("vt");
+addEventListener("pageswap", e => {
+  if (!e.viewTransition) return;
+  if (isLite()) { e.viewTransition.skipTransition(); return; }
+  vtOn(); e.viewTransition.finished.finally(vtOff);
+});
+addEventListener("pagereveal", e => {
+  if (!e.viewTransition) return;
+  if (isLite()) { e.viewTransition.skipTransition(); return; }
+  vtOn(); e.viewTransition.finished.finally(vtOff);   /* the view transition does the fade, so the page's own fade-in is skipped */
+});
+const internal = a => a && a.href && !a.target && !a.hasAttribute("download") && a.origin === location.origin && /\.html$/.test(a.pathname) && a.pathname !== location.pathname;
 const fetched = new Set();
-document.addEventListener("pointerover", e => {
-  const a = e.target.closest("a"); if (!internal(a) || fetched.has(a.pathname)) return;
+const prefetch = e => {
+  const a = e.target.closest && e.target.closest("a"); if (!internal(a) || fetched.has(a.pathname)) return;
   fetched.add(a.pathname);
   const l = document.createElement("link"); l.rel = "prefetch"; l.href = a.pathname.split("/").pop(); document.head.appendChild(l);
-});
+};
+document.addEventListener("pointerover", prefetch);
+document.addEventListener("touchstart", prefetch, {passive: true});
+/* no waiting before the page changes: the fade-out runs while the next page loads, and the old page stays on screen
+   (dimmed, never blank) until the new one is ready to show */
 document.addEventListener("click", e => {
   const a = e.target.closest("a");
   if (hasVT || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !internal(a)) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || isLite()) return;
-  e.preventDefault(); document.body.classList.add("leaving");
-  setTimeout(() => { location.href = a.href; }, 200);
+  document.body.classList.add("leaving");
 });
-addEventListener("pageshow", () => document.body.classList.remove("leaving"));
+addEventListener("pageshow", () => { document.body.classList.remove("leaving"); vtOff(); });
 /* card pictures are fetched ahead of time so Versions opens with them showing (not in Performance mode or with Data Saver on) */
 if (!isLite()) (window.requestIdleCallback || setTimeout)(() => list.forEach(v => { if (v.image) new Image().src = v.image; }));
 
@@ -353,9 +366,9 @@ document.addEventListener("click", e => {
 }, true);
 window.L = {favs, recent, installs, shown, starBtn, itemKey, APP, BGS, applyBgPick, applyTheme, perfPref, applyPerf, isLite, $, $$, esc, slug, vers, verOf, setVer, buildsOf, bName, buildSlug, findBuild, playHref, list, byId, bySlug, state, store, build, paint, setBg, setStatus, launch, toast, renderUser, ICON, groups: window.GROUPS};
 renderUser(); setBg(state.home.scene); setStatus(state.home, build(state.home));
-/* the page stays hidden (the browser keeps showing the old page) until the sidebar, top bar and background exist,
-   then it fades in as one piece instead of flashing half-built */
-extrasCss.then(() => requestAnimationFrame(() => document.documentElement.classList.remove("boot")));
+/* the page stays hidden until the sidebar, top bar and background exist, then shows on the very next frame
+   (no waiting on another file), so the old page goes straight to the new one with no blank frame in between */
+document.documentElement.classList.remove("boot");
 $("#railOut").addEventListener("click", () => window.EAG_ACCOUNT && window.EAG_ACCOUNT.signOut());
 /* Google sign-in + settings sync (does nothing until js/account-config.js is filled in) */
 { const sc = document.createElement("script"); sc.type = "module"; sc.src = "js/account.js?v=15"; document.head.appendChild(sc); }

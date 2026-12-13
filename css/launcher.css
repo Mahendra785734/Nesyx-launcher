@@ -1,3 +1,5 @@
+/* extras.css (stars, search, What's new) loads with this file, so a new page can show on its very first frame */
+@import url(extras.css?v=3);
 /* fonts are served from this site and preloaded on every page, so Home's pixel headings never swap fonts mid-transition */
 @font-face{font-family:Outfit;font-style:normal;font-weight:100 900;font-display:block;src:url(../fonts/outfit-latin.woff2) format("woff2")}
 @font-face{font-family:Silkscreen;font-style:normal;font-weight:400;font-display:block;src:url(../fonts/silkscreen-400.woff2) format("woff2")}
@@ -206,19 +208,29 @@ code{background:#0f0c15;border:1px solid var(--line);border-radius:6px;padding:1
 .gart:has(img)::after{display:none}
 .dart img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
 .dart img.banner{object-position:50% 50%}
-/* ---------- smooth page changes ---------- */
-.rail{view-transition-name:rail}
-.top{view-transition-name:topbar}
-.bg{view-transition-name:bg}
-::view-transition-old(root){animation:vt-out .18s ease-in both}
-::view-transition-new(root){animation:vt-in .32s cubic-bezier(.2,.7,.2,1) both}
-::view-transition-group(bg){animation-duration:.45s}
-@keyframes vt-out{to{opacity:0;transform:translateY(-8px)}}
-@keyframes vt-in{from{opacity:0;transform:translateY(12px)}}
-.main>section,.main>footer{animation:page-in .42s cubic-bezier(.2,.7,.2,1) both}
-@keyframes page-in{from{opacity:0;transform:translateY(12px)}}
-body.leaving .main>section,body.leaving .main>footer{opacity:0;transform:translateY(-8px);transition:opacity .2s ease-in,transform .2s ease-in}
-@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root),::view-transition-group(bg){animation:none}.main>section{animation:none}body.leaving .main>section,body.leaving .main>footer{transition:none}}
+/* ---------- smooth page changes ----------
+   The sidebar, top bar and background are the same on every page, so they stay put and only the page content changes.
+   Recent Chrome/Edge: a real cross-page view transition (the old page stays on screen until the new one is ready,
+   then the content cross-fades). Other browsers: the content fades out while the next page loads, then fades in.
+   Off with "reduce motion"; Performance mode (html.lite) skips it in js/launcher.js. */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+/* names are only set during a page change (html.vt, js/launcher.js): a named element blocks the frosted-glass blur
+   behind it, and the background is left in the page itself so it never covers the content mid-change */
+html.vt .rail{view-transition-name:rail}
+html.vt .top{view-transition-name:topbar}
+html.vt .main{view-transition-name:page}
+::view-transition-group(*){animation-duration:.22s}
+::view-transition-old(root),::view-transition-old(rail),::view-transition-old(topbar){animation:none;opacity:0}
+::view-transition-new(root),::view-transition-new(rail),::view-transition-new(topbar){animation:none}
+::view-transition-old(page){animation:vt-out .12s ease-in both}
+::view-transition-new(page){animation:vt-in .22s cubic-bezier(.2,.7,.2,1) .03s both}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0;transform:translateY(6px)}}
+.main>section,.main>footer{animation:page-in .26s cubic-bezier(.2,.7,.2,1) both}
+@keyframes page-in{from{opacity:0;transform:translateY(6px)}}
+html.vt .main>section,html.vt .main>footer{animation:none}
+body.leaving .main>section,body.leaving .main>footer{opacity:.25;transition:opacity .15s ease-in}
+@media (prefers-reduced-motion:reduce){.main>section,.main>footer{animation:none}body.leaving .main>section,body.leaving .main>footer{opacity:1;transition:none}}
 /* hide scrollbars (scrolling still works) */
 html,body,.main,.drawer{scrollbar-width:none;-ms-overflow-style:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar,.main::-webkit-scrollbar,.drawer::-webkit-scrollbar{display:none;width:0;height:0}
