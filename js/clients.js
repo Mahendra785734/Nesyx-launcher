@@ -317,7 +317,7 @@ window.VERSIONS = [
   {id:"astra", image:"images/astra.webp", banner:"images/astra-banner.webp", pop:14, title:"Astra", name:"Astra Client", group:"modded", edition:"modded",
    desc:"A client with a polished menu, cosmetics and PvP mods, for 1.8.8 and 1.12.2. Astra Client 2 for 1.8.8 is in the version list too.",
    scene:{sky:"#5fb4ff",sky2:"#1d2f6e",grass:"#56b04a",dirt:"#7f5236",stone:"#7c8394",leaf:"#2f7d3a",sun:"#e8f4ff",seed:83},
-   builds:[{ver:"1.8.8",label:"WASM",play:"",local:"clients/astra-1.8.8-wasm/index.html",dl:""},{ver:"Astra 2 · 1.8.8",label:"WASM",play:"",local:"clients/astra2-1.8.8-wasm/index.html",dl:""},{ver:"1.8.8",label:"JS",play:"",local:"",dl:""},
+   builds:[{ver:"1.8.8",label:"WASM",play:"",local:window.VERSIONS2 + "astra-1.8.8-wasm/index.html",dl:""},{ver:"Astra 2 · 1.8.8",label:"WASM",play:"",local:"clients/astra2-1.8.8-wasm/index.html",dl:""},{ver:"1.8.8",label:"JS",play:"",local:"",dl:""},
            {ver:"1.12.2",label:"",play:"",local:"",dl:""}]},
   {id:"shadow", image:"images/shadow.webp", banner:"images/shadow-banner.webp", pop:15, title:"Shadow", name:"Shadow Client", group:"modded", edition:"modded",
    desc:"Shadow Client, an EaglercraftX 1.8.8 client.",
@@ -389,7 +389,23 @@ window.VERSIONS = [
   {id:"eclipse", image:"images/eclipse.webp", banner:"images/eclipse-banner.webp", pop:33, title:"Eclipse", name:"Eclipse Client", group:"modded", edition:"modded", tag:"New", catalog:true,
    desc:"Eclipse PvP Edition, an EaglercraftX 1.8.8 PvP client.",
    scene:{sky:"#a070e0",sky2:"#180828",grass:"#4fa83a",dirt:"#7a4a30",stone:"#6e6a72",leaf:"#2c6d27",sun:"#f4f4ff",seed:101},
-   builds:[{ver:"1.8.8",label:"JS",play:"",local:window.VERSIONS2 + "eclipse-1.8.8/index.html",dl:""}]}
+   builds:[{ver:"1.8.8",label:"JS",play:"",local:window.VERSIONS2 + "eclipse-1.8.8/index.html",dl:""}]},
+  {id:"efi", image:"images/efi.webp", banner:"images/efi-banner.webp", pop:34, title:"EFI", name:"EFI Client", group:"modded", edition:"modded", tag:"New", catalog:true,
+   desc:"EFI, an EaglerForge client for 1.12.2 and 1.8.8 with its own mod manager. Pick the version on the info card.",
+   scene:{sky:"#5ad08a",sky2:"#06140c",grass:"#4fa83a",dirt:"#7a4a30",stone:"#5f6a64",leaf:"#2c6d27",sun:"#eaffef",seed:102},
+   builds:[{ver:"1.12.2",label:"JS",play:"",local:window.VERSIONS2 + "efi-1.12.2/index.html",dl:""},{ver:"1.8.8",label:"JS",play:"",local:window.VERSIONS2 + "efi-1.8.8/index.html",dl:""}]},
+  {id:"larp", image:"images/larp.webp", banner:"images/larp-banner.webp", pop:35, title:"Larp", name:"Larp Client", group:"modded", edition:"modded", tag:"New", catalog:true,
+   desc:"Larp Client for 1.12.2 and 1.14.4. On 1.14.4 your launcher name carries over, but set your skin in-game.",
+   scene:{sky:"#e070b8",sky2:"#1a0614",grass:"#4fa83a",dirt:"#7a4a30",stone:"#6e6270",leaf:"#2c6d27",sun:"#fff0fa",seed:103},
+   builds:[{ver:"1.12.2",label:"WASM",play:"",local:window.VERSIONS2 + "larp-1.12.2/index.html",dl:""},{ver:"1.14.4",label:"WASM",play:"",local:window.VERSIONS2 + "larp-1.14.4/index.html",dl:""}]},
+  {id:"shadownetwork", image:"images/shadownetwork.webp", banner:"images/shadownetwork-banner.webp", pop:36, title:"Shadow Network", name:"Shadow Network", group:"modded", edition:"modded", tag:"New", catalog:true,
+   desc:"Shadow Network, a 1.12.2 client with a purple night-sky menu.",
+   scene:{sky:"#7a5ad8",sky2:"#0a0618",grass:"#4fa83a",dirt:"#7a4a30",stone:"#5e5a70",leaf:"#2c6d27",sun:"#efe8ff",seed:104},
+   builds:[{ver:"1.12.2",label:"WASM",play:"",local:window.VERSIONS2 + "shadownetwork-1.12.2/index.html",dl:""}]},
+  {id:"eaglet", image:"images/eaglet.webp", banner:"images/eaglet-banner.webp", pop:37, title:"Eaglet", name:"Eaglet", group:"modded", edition:"modded", tag:"New", catalog:true,
+   desc:"Eaglet, a tiny 1.8.8 WASM build that loads fast.",
+   scene:{sky:"#f0b060",sky2:"#1a1006",grass:"#4fa83a",dirt:"#7a4a30",stone:"#6e6a62",leaf:"#2c6d27",sun:"#fff6e0",seed:105},
+   builds:[{ver:"1.8.8",label:"WASM",play:"",local:window.VERSIONS2 + "eaglet-1.8.8/index.html",dl:""}]}
 ];
 /* Where an isolated build (one that needs its own tab, like Bedrock) opens. On Vercel, vercel.json forwards the
    game's network calls (__cronus/) to the build's server, so the page needs nothing more. Anywhere else (GitHub

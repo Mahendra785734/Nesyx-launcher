@@ -16,7 +16,7 @@ Put each client in its own folder, then point that build's `local` field in `js/
 | Beta 1.7.3 | `clients/b1.7.3/` | `clients/b1.7.3/index.html` (added) |
 | Beta 1.3 | `clients/b1.3/` | `clients/b1.3/index.html` (added) |
 | Indev | `clients/indev/` | `clients/indev/index.html` (added) |
-| Astra Client 1.8.8 WASM | `clients/astra-1.8.8-wasm/` | `clients/astra-1.8.8-wasm/index.html` (added) |
+| Astra Client 1.8.8 WASM | hosted on featherlauncher-versions2 | `astra-1.8.8-wasm/index.html` (the real Astra 1.8.8; the old copy here was Astra 2) |
 | Astra Client 2 1.8.8 WASM | `clients/astra2-1.8.8-wasm/` | `clients/astra2-1.8.8-wasm/index.html` (added) |
 | EaglerForge 1.8.8 JS | `clients/eaglerforge/` | `clients/eaglerforge/index.html` (added) |
 | Shadow Client 1.8.8 JS | `clients/shadow-1.8.8-js/` | `clients/shadow-1.8.8-js/index.html` (added) |
