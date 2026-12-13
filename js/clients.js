@@ -345,7 +345,12 @@ window.VERSIONS = [
   {id:"modern", image:"images/modern.webp", banner:"images/modern-banner.webp", pop:22, title:"Modern", name:"Modern Client", group:"modded", edition:"modded",
    desc:"An Eaglercraft 1.12.2 client. Needs a recent Chrome or Edge.",
    scene:{sky:"#6ad1e3",sky2:"#0f4a5a",grass:"#52a83a",dirt:"#7a4a30",stone:"#7a8088",leaf:"#2c6d27",sun:"#f4fff8",seed:91},
-   builds:[{ver:"1.12.2",label:"WASM",play:"",local:"clients/modern-1.12.2-wasm/index.html",dl:""}]}
+   builds:[{ver:"1.12.2",label:"WASM",play:"",local:"clients/modern-1.12.2-wasm/index.html",dl:""}]},
+  {id:"solix", image:"images/solix.webp", banner:"images/solix-banner.webp", pop:23, title:"Solix", name:"SolixClient", group:"modded", edition:"modded", tag:"New",
+   desc:"An Eaglercraft 1.14.4 client (v0.3 beta), made for SolixiteMC.",
+   scene:{sky:"#d2ae62",sky2:"#1a1712",grass:"#4fa83a",dirt:"#7a4a30",stone:"#6e6a66",leaf:"#2c6d27",sun:"#fff1cf",seed:92},
+   /* hosted on the versions1 site (window.VERSIONS1) because this site is close to the 1 GB limit */
+   builds:[{ver:"1.14.4",label:"WASM",play:"",local:window.VERSIONS1 + "solix-1.14.4-wasm/index.html",dl:""}]}
 ];
 /* Where an isolated build (one that needs its own tab, like Bedrock) opens. On Vercel, vercel.json forwards the
    game's network calls (__cronus/) to the build's server, so the page needs nothing more. Anywhere else (GitHub
