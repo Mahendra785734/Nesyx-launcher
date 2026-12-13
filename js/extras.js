@@ -21,6 +21,10 @@ window.L_extras = true;
 const L = window.L, {$, $$, esc, slug, list, byId, state, store, build, bName, toast, favs, recent} = L;
 
 const NEWS = [
+  {id: "2026-12-13-26.4", title: "Eaglercraft 26.4", items: [
+    "New version: Eaglercraft 26.4, at the top of the Java list on the Versions page. WASM only, so use a recent Chrome, Edge or Firefox.",
+    "It starts with your launcher username and Skins page skin, and shares your game settings with the other versions."
+  ]},
   {id: "2026-12-13-installations", title: "Installations", items: [
     "New Installations page (the + Installations button on the Versions page): install the versions you want, and they show up on the Versions page.",
     "The Java list now keeps the main versions. 26.1.2, 1.9.4, 1.7.10, 1.6.4 and the other older ones moved to Installations, one click to install again.",
