@@ -354,7 +354,11 @@ window.VERSIONS = [
   {id:"updraft", image:"images/updraft.webp", banner:"images/updraft-banner.webp", pop:25, title:"Updraft", name:"Updraft Client", group:"modded", edition:"modded", tag:"New", catalog:true,
    desc:"An Eaglercraft 1.14.4 client by UpdraftStudios (beta).", credit:"UpdraftStudios",
    scene:{sky:"#3ee8a0",sky2:"#0c2a24",grass:"#4fa83a",dirt:"#7a4a30",stone:"#6e7a76",leaf:"#2c6d27",sun:"#f4ff9a",seed:93},
-   builds:[{ver:"1.14.4",label:"WASM",play:"",local:window.VERSIONS1 + "updraft-1.14.4-wasm/index.html",dl:""}]}
+   builds:[{ver:"1.14.4",label:"WASM",play:"",local:window.VERSIONS1 + "updraft-1.14.4-wasm/index.html",dl:""}]},
+  {id:"aero", image:"images/aero.webp", banner:"images/aero-banner.webp", pop:26, title:"Aero", name:"Aero Client", group:"modded", edition:"modded", tag:"New", catalog:true,
+   desc:"A clean Eaglercraft 1.12.2 client (v1.0.7).",
+   scene:{sky:"#3a6cff",sky2:"#05070f",grass:"#4fa83a",dirt:"#7a4a30",stone:"#5a6070",leaf:"#2c6d27",sun:"#dfe8ff",seed:94},
+   builds:[{ver:"1.12.2",label:"JS",play:"",local:window.VERSIONS2 + "aero-1.12.2/index.html",dl:""}]}
 ];
 /* Where an isolated build (one that needs its own tab, like Bedrock) opens. On Vercel, vercel.json forwards the
    game's network calls (__cronus/) to the build's server, so the page needs nothing more. Anywhere else (GitHub
