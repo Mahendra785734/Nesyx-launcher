@@ -960,3 +960,19 @@ html[data-theme="oled"] .itabs button[aria-selected=true] small{color:#000}
 .ibtn2.done:hover .off,.ibtn2.done:focus-visible .off{display:inline}
 .ibtn2.done:hover svg,.ibtn2.done:focus-visible svg{display:none}
 .ibtn2.add{min-width:122px;justify-content:center}
+/* Settings > Game settings (js/gamesettings.js) */
+.gset h3{font-weight:800;font-size:17px;margin:22px 0 10px}
+.gset .gsNote,.gset .gsHint{color:var(--mute);font-size:13px;margin-top:8px}
+.gsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 22px}
+.gsRow{display:flex;flex-direction:column;gap:8px;font-weight:600}
+.gsRow b{font-weight:600;color:var(--acc2)}
+.gsRow input[type=range]{width:100%;accent-color:var(--acc);min-height:28px}
+.gsRow .seg button{min-height:40px}
+.gsTog{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+.gsKeys{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px 22px}
+.gsKey{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.gsKey .btn{min-width:120px;justify-content:center}
+.gsKey .btn.picking{border-color:var(--acc2);color:var(--acc2)}
+.gsFoot{margin-top:20px}
+html[data-theme="oled"] .gsRow b,html[data-theme="oled"] .gsKey .btn.picking{color:var(--mint)}
+html[data-theme="oled"] .gsRow input[type=range]{accent-color:var(--mint)}

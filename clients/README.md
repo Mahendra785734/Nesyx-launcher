@@ -68,3 +68,7 @@ Big clients live in [eaglercraftlaunchers/featherlauncher-clientextras](https://
 (served at https://eaglercraftlaunchers.github.io/featherlauncher-clientextras/) because this site is close to the 1 GB limit:
 EaglercraftX 1.20.6 (WASM, in the Java list), Enhanced Client 1.14.4, Modpack Version 1 (1.14.4) and Halloween FestiveCraft 1.8.8, all by Hylex Clients (st4rf1re.space), and Chromium Client 26.2 (Launcher, Standard, Shaders). They have their own "Hylex" list on the Versions page (edition "hylex"; see EDITIONS in js/clients.js).
 Their `local` in js/clients.js is the full URL. Their sizes and asset parts are listed in REMOTE in scripts/update-sizes.py.
+
+**Game settings** (mouse, video, sound, keybinds) need nothing per client: js/gamesettings.js finds every options file
+on this site (localStorage `<namespace>.g` or an `options.txt` in a client's IndexedDB file system) and keeps them in
+step with the shared copy on the Settings page. A new client joins in once it has saved its options for the first time.
