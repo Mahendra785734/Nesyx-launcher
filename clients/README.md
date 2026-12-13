@@ -39,6 +39,9 @@ Builds with an empty `local` keep linking to eaglercraft.com.
 `python3 scripts/add-profile-sync-114.py path/to/index.html` on each new one so it starts with the launcher username.
 They never save custom skins, so the Skins page skin can't reach them.
 
+**Precision Client** keeps its profiles in `_eaglercraftX.pc` instead of `.p`. Run `python3 scripts/add-profile-sync-pc.py` on clients like it
+so they start with the launcher username (their custom skins live elsewhere, so the skin can't follow).
+
 Loading screen: after adding or replacing a client, run `python3 scripts/update-sizes.py` so its loading bar shows real progress.
 
 Auto-join: after adding a version here, run `python3 scripts/add-join-support.py` once. It lets the Servers page's Join button connect the game to the chosen server automatically.
