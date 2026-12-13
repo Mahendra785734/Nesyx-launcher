@@ -35,6 +35,10 @@ Put each client in its own folder, then point that build's `local` field in `js/
 Once `local` is set, every Play button for that build opens `play.html` and runs the game inside the launcher.
 Builds with an empty `local` keep linking to eaglercraft.com.
 
+**EaglercraftX 1.14.4 clients** (Solix, Updraft, ...) don't read the profile that js/skins.js writes. Run
+`python3 scripts/add-profile-sync-114.py path/to/index.html` on each new one so it starts with the launcher username.
+They never save custom skins, so the Skins page skin can't reach them.
+
 Loading screen: after adding or replacing a client, run `python3 scripts/update-sizes.py` so its loading bar shows real progress.
 
 Auto-join: after adding a version here, run `python3 scripts/add-join-support.py` once. It lets the Servers page's Join button connect the game to the chosen server automatically.
