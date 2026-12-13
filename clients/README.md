@@ -16,7 +16,7 @@ Put each client in its own folder, then point that build's `local` field in `js/
 | Beta 1.7.3 | `clients/b1.7.3/` | `clients/b1.7.3/index.html` (added) |
 | Beta 1.3 | `clients/b1.3/` | `clients/b1.3/index.html` (added) |
 | Indev | `clients/indev/` | `clients/indev/index.html` (added) |
-| Astra Client 1.8.8 WASM | `clients/astra-1.8.8-wasm/` | `clients/astra-1.8.8-wasm/index.html` (added) |
+| Astra Client 1.8.8 WASM | hosted on featherlauncher-versions2 | `astra-1.8.8-wasm/index.html` (the real Astra 1.8.8; the old copy here was Astra 2) |
 | Astra Client 2 1.8.8 WASM | `clients/astra2-1.8.8-wasm/` | `clients/astra2-1.8.8-wasm/index.html` (added) |
 | EaglerForge 1.8.8 JS | `clients/eaglerforge/` | `clients/eaglerforge/index.html` (added) |
 | Shadow Client 1.8.8 JS | `clients/shadow-1.8.8-js/` | `clients/shadow-1.8.8-js/index.html` (added) |
@@ -38,6 +38,9 @@ Builds with an empty `local` keep linking to eaglercraft.com.
 **EaglercraftX 1.14.4 clients** (Solix, Updraft, ...) don't read the profile that js/skins.js writes. Run
 `python3 scripts/add-profile-sync-114.py path/to/index.html` on each new one so it starts with the launcher username.
 They never save custom skins, so the Skins page skin can't reach them.
+
+**Precision Client** keeps its profiles in `_eaglercraftX.pc` instead of `.p`. Run `python3 scripts/add-profile-sync-pc.py` on clients like it
+so they start with the launcher username (their custom skins live elsewhere, so the skin can't follow).
 
 Loading screen: after adding or replacing a client, run `python3 scripts/update-sizes.py` so its loading bar shows real progress.
 
