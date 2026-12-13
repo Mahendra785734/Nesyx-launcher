@@ -9,7 +9,7 @@
    - The Official Modpacks are asked for as clients/_modpacks/<path>: they come from GitHub's raw file server,
      which sends them as plain text, so they're handed back as web pages.
    Bump VERSION to drop the saved launcher files (saved games are kept). */
-const VERSION = "12";
+const VERSION = "13";
 const SHELL = "feather-shell-v" + VERSION, GAMES = "feather-games-v1";
 const EXTRAS = "https://eaglercraftlaunchers.github.io/featherlauncher-clientextras/";
 /* keep in step with window.VERSIONS1 / VERSIONS2 in js/clients.js */
@@ -17,7 +17,7 @@ const V1 = "https://eaglercraftlaunchers.github.io/featherlauncher-versions1/";
 const V2 = "https://eaglercraftlaunchers.github.io/featherlauncher-versions2/";
 /* keep in step with window.MODPACKS in js/clients.js */
 const MODPACKS = "https://raw.githubusercontent.com/BeaconLauncher/BeaconLauncher.github.io/b6ee4b09a233fa46d6ea21c7f105f6c0fbc60893/mc/modpacks/";
-const CORE = ["./", "index.html", "versions.html", "client.html", "play.html", "launch.html", "discover.html", "settings.html", "about.html",
+const CORE = ["./", "index.html", "versions.html", "installations.html", "client.html", "play.html", "launch.html", "discover.html", "settings.html", "about.html",
   "stats.html", "friends.html", "skins.html", "worlds.html", "servers.html", "mods.html", "modpacks.html", "texturepacks.html", "manifest.webmanifest",
   "css/launcher.css", "js/clients.js", "js/launcher.js", "js/dropdown.js", "js/client-sizes.js", "js/gameload.js", "js/offline.js", "js/servers.js",
   "js/topservers.js", "js/servers-page.js", "js/hylex.js", "js/plays.js", "js/friends.js", "js/skins.js", "js/worlds.js", "js/worlds-cloud.js", "js/extras.js", "css/extras.css", "js/account.js", "js/account-config.js",
