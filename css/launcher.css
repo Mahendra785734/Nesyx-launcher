@@ -953,3 +953,10 @@ html[data-theme="oled"] .gtag.ginst{background:#2f6fbf;color:#fff}
 html[data-theme="oled"] .itabs button{background:#000;border-color:#ffffff1f}
 html[data-theme="oled"] .itabs button[aria-selected=true]{background:var(--mint);color:#000;box-shadow:none}
 html[data-theme="oled"] .itabs button[aria-selected=true] small{color:#000}
+.ibtn2.done{background:transparent;border-color:#ffffff33;color:#cfcbd8;box-shadow:none;min-width:122px;justify-content:center}
+.ibtn2.done .off{display:none}
+.ibtn2.done:hover,.ibtn2.done:focus-visible{border-color:#e0605a;color:#ff8a84;background:#e0605a14}
+.ibtn2.done:hover .on,.ibtn2.done:focus-visible .on{display:none}
+.ibtn2.done:hover .off,.ibtn2.done:focus-visible .off{display:inline}
+.ibtn2.done:hover svg,.ibtn2.done:focus-visible svg{display:none}
+.ibtn2.add{min-width:122px;justify-content:center}

@@ -26,7 +26,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17121f">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-<link rel="stylesheet" href="css/launcher.css?v=49">
+<link rel="stylesheet" href="css/launcher.css?v=50">
 <script>document.documentElement.classList.add("boot");setTimeout(function(){document.documentElement.classList.remove("boot")},2500);try{var n=navigator,pf=localStorage.getItem("featherapp.perf")||"auto";if(pf==="on"||pf==="auto"&&(localStorage.getItem("featherapp.slow")==="1"||n.deviceMemory&&n.deviceMemory<=4||n.hardwareConcurrency&&n.hardwareConcurrency<=2||n.connection&&n.connection.saveData))document.documentElement.classList.add("lite")}catch(e){}try{if(localStorage.getItem("eag.theme")==="oled")document.documentElement.setAttribute("data-theme","oled");var b=localStorage.getItem("eag.bg");if(b&&b!=="classic")document.documentElement.setAttribute("data-bg",b)}catch(e){}</script>
 </head>
 <body data-page="installations" data-bg="images/home-bg.png">
@@ -39,7 +39,6 @@
       <div class="vtools">
         <label class="vsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="sr">Search installations</span><input id="q" type="search" placeholder="Search installations..." autocomplete="off"></label>
       </div>
-      <div id="mine"></div>
       <div id="cat" aria-live="polite"></div>
     </section>
   </div>
@@ -76,7 +75,7 @@ function row(v, mine){
     <span class="iart">${v.image ? `<img src="${esc(v.image)}" alt="" loading="lazy" decoding="async">` : `<canvas data-art="${esc(v.id)}"></canvas>`}</span>
     <div class="itxt"><b>${esc(v.name)}</b><small>${esc(v.desc)}</small><span class="imeta">${esc(sub(v))}${v.credit ? " · " + esc(v.credit) : ""}</span></div>
     <div class="iact">${mine
-      ? `<a class="ibtn2 go" href="${esc(playHref(v, b))}" target="_blank" rel="noopener" data-go="${esc(v.id)}"><svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.5 10 6 3 10.5z"/></svg>Play</a><button type="button" class="ibtn2" data-rm="${esc(v.id)}" aria-label="Uninstall ${esc(v.name)}">Uninstall</button>`
+      ? `<button type="button" class="ibtn2 done" data-rm="${esc(v.id)}" aria-label="Installed. Uninstall ${esc(v.name)}" title="Click to uninstall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span class="on">Installed</span><span class="off">Uninstall</span></button>`
       : `<button type="button" class="ibtn2 add" data-add="${esc(v.id)}" aria-label="Install ${esc(v.name)}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 3h2v9.2l3.3-3.3 1.4 1.4L12 16 6.3 10.3l1.4-1.4 3.3 3.3zM4 15h2v4h12v-4h2v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>Install</button>`}</div>
   </div>`;
 }
@@ -86,17 +85,15 @@ function render(){
   $("#tabs").innerHTML = TABS.map(e => { const n = cat.filter(v => edOf(v) === e.id).length;
     return `<button type="button" role="tab" data-tab="${esc(e.id)}" aria-selected="${e.id === tab}">${esc(e.name)}<small>${n}</small></button>`; }).join("");
   const hit = v => edOf(v) === tab && (!q || (v.title + " " + v.name + " " + v.desc + " " + vers(v).join(" ")).toLowerCase().includes(q));
-  const mine = installs.all().map(byId).filter(v => v.catalog && hit(v));
-  $("#mine").innerHTML = mine.length ? `<h2 class="ihead">Your installations <small>${mine.length}</small></h2><div class="ilist">${mine.map(v => row(v, true)).join("")}</div>` : "";
   const groups = new Map();
   const pool = cat.filter(v => edOf(v) === tab);
   /* clients: newest Minecraft version first */
   if (tab !== "java") pool.sort((a, b) => { const k = v => (String(vers(v)[0] || "").match(/\d+/g) || []).map(Number); const x = k(a), y = k(b);
     for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (y[i] || 0) - (x[i] || 0); return 0; });
-  for (const v of pool) if (!installs.has(v.id) && hit(v)){ const g = era(v); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(v); }
+  for (const v of pool) if (hit(v)){ const g = era(v); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(v); }
   $("#cat").innerHTML = groups.size
-    ? `<h2 class="ihead">Available to install</h2>` + [...groups].map(([g, vs]) => `<h3 class="vfam"><span>${esc(g)}</span><small>${vs.length}</small></h3><div class="ilist">${vs.map(v => row(v, false)).join("")}</div>`).join("")
-    : q ? '<p class="lead">Nothing matches that search.</p>' : !pool.length ? `<div class="vempty"><strong>No ${esc(ed.name)} installations yet</strong><p>New ${esc(ed.name)} clients will show up here when they're added.</p></div>` : '<div class="vempty"><strong>You installed everything</strong><p>Every installation is on your Versions page now. New ones will show up here when they come out.</p></div>';
+    ? [...groups].map(([g, vs]) => `<h3 class="vfam"><span>${esc(g)}</span><small>${vs.length}</small></h3><div class="ilist">${vs.map(v => row(v, installs.has(v.id))).join("")}</div>`).join("")
+    : q ? '<p class="lead">Nothing matches that search.</p>' : !pool.length ? `<div class="vempty"><strong>No ${esc(ed.name)} installations yet</strong><p>New ${esc(ed.name)} clients will show up here when they're added.</p></div>` : '';
   requestAnimationFrame(() => $$("[data-art]").forEach(c => paint(c, byId(c.dataset.art).scene, 4)));
 }
 $("#q").addEventListener("input", render);
