@@ -26,7 +26,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17121f">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-<link rel="stylesheet" href="css/launcher.css?v=47">
+<link rel="stylesheet" href="css/launcher.css?v=48">
 <script>document.documentElement.classList.add("boot");setTimeout(function(){document.documentElement.classList.remove("boot")},2500);try{var n=navigator,pf=localStorage.getItem("featherapp.perf")||"auto";if(pf==="on"||pf==="auto"&&(localStorage.getItem("featherapp.slow")==="1"||n.deviceMemory&&n.deviceMemory<=4||n.hardwareConcurrency&&n.hardwareConcurrency<=2||n.connection&&n.connection.saveData))document.documentElement.classList.add("lite")}catch(e){}try{if(localStorage.getItem("eag.theme")==="oled")document.documentElement.setAttribute("data-theme","oled");var b=localStorage.getItem("eag.bg");if(b&&b!=="classic")document.documentElement.setAttribute("data-bg",b)}catch(e){}</script>
 </head>
 <body data-page="versions" data-bg="images/home-bg.png">
@@ -62,7 +62,7 @@
               <button type="button" role="radio" data-mode="tab">New tab</button><button type="button" role="radio" data-mode="page">This window</button></div></div>
             <div class="fspace" aria-hidden="true"></div>
             <a class="fplay" id="launch" target="_blank" rel="noopener"><img src="images/logo.png" alt=""><span><b>PLAY</b><small id="fPlaySub"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-            <div class="flinks"><a id="details">Details and downloads</a><button type="button" id="dDl">Download offline</button><button type="button" id="dCopy">Copy play link</button><button type="button" id="dRm" hidden>Remove installation</button></div>
+            <div class="flinks"><a id="details">Details and downloads</a><button type="button" id="dDl">Download offline</button><button type="button" id="dCopy">Copy play link</button><button type="button" id="dRm" hidden>Uninstall</button></div>
           </div>
         </aside>
       </div>
@@ -115,6 +115,8 @@ function sorted(){
   const f = {pop:(a,b) => (a.pop || 99) - (b.pop || 99), new:byVer, old:(a,b) => byVer(b, a)}[s] || ((a,b) => (a.pop || 99) - (b.pop || 99));
   return out.sort(f);
 }
+/* a version installed from the Installations page gets an "Installed" badge */
+const tagOf = v => v.catalog ? "Installed" : v.tag;
 const short = v => v.title.replace(/^BETA/, "Beta");
 /* a game version with no files and no link yet */
 const soon = (v, ver) => v.builds.filter(b => b.ver === ver).every(b => !b.local && !b.play);
@@ -145,7 +147,7 @@ function card(v, ver){
   const on = v === sel && (!ver || verOf(v) === ver), b = ver ? buildAt(v, ver) : build(v), dv = ver ? ` data-ver="${esc(ver)}"` : "";
   return `
     <div class="gcard${on ? " on" : ""}">${L.starBtn({k: "v", id: v.id}, "gfav")}
-      <button class="gart" type="button" data-sel="${esc(v.id)}"${dv} aria-pressed="${on}" aria-label="Select ${esc(v.name)}${ver ? " " + esc(ver) : ""}">${v.image ? `<img src="${esc(v.image)}" alt="" loading="lazy" decoding="async">` : `<canvas data-art="${esc(v.id)}"></canvas><span class="glabel">${esc(short(v))}</span>`}${v.tag ? `<span class="gtag">${esc(v.tag)}</span>` : ""}</button>
+      <button class="gart" type="button" data-sel="${esc(v.id)}"${dv} aria-pressed="${on}" aria-label="Select ${esc(v.name)}${ver ? " " + esc(ver) : ""}">${v.image ? `<img src="${esc(v.image)}" alt="" loading="lazy" decoding="async">` : `<canvas data-art="${esc(v.id)}"></canvas><span class="glabel">${esc(short(v))}</span>`}${tagOf(v) ? `<span class="gtag${v.catalog ? " ginst" : ""}">${esc(tagOf(v))}</span>` : ""}</button>
       <div class="gfoot"><span>${esc(short(v))}</span><a class="gplay" href="${esc(playHref(v, b))}" target="_blank" rel="noopener" data-go="${esc(v.id)}"${dv} aria-label="Play ${esc(v.name)}${ver ? " " + esc(ver) : ""}"><svg viewBox="0 0 12 12" fill="#fff"><path d="M3 1.5 10 6 3 10.5z"/></svg></a></div>
     </div>`;
 }
@@ -183,7 +185,7 @@ function renderPanel(fade){
   $("#dTitle").textContent = v.name;
   $("#dDesc").textContent = v.desc;
   $("#dCredit").innerHTML = (v.credit || v.site ? `${v.credit ? "By " + esc(v.credit) : ""}${v.credit && v.site ? " · " : ""}${v.site ? `<a href="${esc(v.site)}" target="_blank" rel="noopener">${esc(v.site.replace(/^https?:\/\/|\/$/g, ""))}</a>` : ""}` : ""); $("#dCredit").hidden = !(v.credit || v.site);
-  $("#dTag").textContent = v.tag || ""; $("#dTag").hidden = !v.tag;
+  $("#dTag").textContent = tagOf(v) || ""; $("#dTag").hidden = !tagOf(v);
   $("#dFav").innerHTML = L.starBtn({k: "v", id: v.id});
   const bs = buildsOf(v), one = bs.length < 2, vs = vers(v);
   $("#verRow").hidden = vs.length < 2;
@@ -231,7 +233,7 @@ document.addEventListener("click", e => {
   const t = e.target.closest("button,a"); if (!t) return;
   if (t.dataset.ver) setVer(byId(t.dataset.sel || t.dataset.go), t.dataset.ver);
   if (t.dataset.sel) select(t.dataset.sel);
-  if (t.id === "dRm"){ const v = sel; installs.remove(v.id); toast(v.name + " removed. Add it again from Installations"); return; }
+  if (t.id === "dRm"){ const v = sel; installs.remove(v.id); toast(v.name + " uninstalled. Install it again from Installations"); return; }
   if (t.id === "dDl") offlineDl(sel, build(sel), t);
   if (t.dataset.go){ const v = byId(t.dataset.go); if (v !== sel || t.dataset.ver) select(v.id); launch(v, build(v), e); }
   if (t.id === "launch") launch(sel, build(sel), e);

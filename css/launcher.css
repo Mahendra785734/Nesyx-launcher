@@ -941,3 +941,5 @@ html[data-theme="oled"] .irow,html[data-theme="oled"] .vinst{background:#000;bor
 html[data-theme="oled"] .ipage .vfam{color:var(--mint)}
 html[data-theme="oled"] .ipage .vfam::before{background:var(--mint)}
 @media (max-width:620px){.irow{flex-wrap:wrap}.iact{width:100%;justify-content:flex-end}.iart{width:52px;height:52px}}
+.gtag.ginst{background:#2f6fbf}
+html[data-theme="oled"] .gtag.ginst{background:#2f6fbf;color:#fff}

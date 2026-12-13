@@ -22,8 +22,8 @@ const L = window.L, {$, $$, esc, slug, list, byId, state, store, build, bName, t
 
 const NEWS = [
   {id: "2026-12-13-installations", title: "Installations", items: [
-    "New Installations page (the download button in the sidebar): add the versions you want, and they show up on the Versions page.",
-    "The Java list now keeps the main versions. 26.1.2, 1.9.4, 1.7.10, 1.6.4 and the other older ones moved to Installations, one click to add back.",
+    "New Installations page (the download button in the sidebar): install the versions you want, and they show up on the Versions page.",
+    "The Java list now keeps the main versions. 26.1.2, 1.9.4, 1.7.10, 1.6.4 and the other older ones moved to Installations, one click to install again.",
     "New clients will show up on Installations too, so the lists stay tidy."
   ]},
   {id: "2026-12-10-dawn", title: "Dawn 26.2", items: [
@@ -143,7 +143,7 @@ function loadData(){
 const PAGES = [
   {t: "Home", s: "Play Now, pinned and recently played", h: "index.html", k: "start main"},
   {t: "All versions", s: "Every version and client", h: "versions.html", k: "clients list"},
-  {t: "Installations", s: "Add more versions and clients", h: "installations.html", k: "install add older versions catalog"},
+  {t: "Installations", s: "Install more versions and clients", h: "installations.html", k: "install add older versions catalog"},
   {t: "Mods", s: "Discover · Hylex and Eaglerinth", h: "discover.html#mods", k: "discover addons"},
   {t: "Texture packs", s: "Discover · resource packs from Modrinth", h: "discover.html#texture-packs", k: "discover resource packs textures"},
   {t: "Servers", s: "Discover · top Eaglercraft servers", h: "discover.html#servers", k: "discover multiplayer join"},
