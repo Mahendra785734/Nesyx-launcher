@@ -47,8 +47,12 @@ window.MODPACKS = "https://raw.githubusercontent.com/BeaconLauncher/BeaconLaunch
 window.VERSIONS1 = "https://eaglercraftlaunchers.github.io/featherlauncher-versions1/";
 window.VERSIONS2 = "https://eaglercraftlaunchers.github.io/featherlauncher-versions2/";
 window.VERSIONS = [
-  {id:"26.3", image:"images/26-3.webp", pop:3, title:"26.3", name:"Eaglercraft 26.3", group:"vanilla", tag:"Newest",
-   desc:"The latest update on eaglercraft.com, with the newest blocks, mobs and features, right in your browser.",
+  {id:"26.4", pop:3, title:"26.4", name:"Eaglercraft 26.4", group:"vanilla", tag:"Newest",
+   desc:"The newest Eaglercraft update, with the latest blocks, mobs and features, right in your browser. WASM only, so use a recent Chrome, Edge or Firefox.",
+   scene:{sky:"#e85b8a",sky2:"#3a1e5a",grass:"#6aa83a",dirt:"#7a4a2c",stone:"#6e6478",leaf:"#3f7a2a",sun:"#ffd0a0",seed:11},
+   builds:[{label:"",play:"",local:window.VERSIONS1 + "26.4-wasm/index.html",dl:""}]},
+  {id:"26.3", image:"images/26-3.webp", pop:3, title:"26.3", name:"Eaglercraft 26.3", group:"vanilla", tag:"New",
+   desc:"The previous big update on eaglercraft.com, with the newest blocks, mobs and features, right in your browser.",
    scene:{sky:"#e8743b",sky2:"#5a1e1e",grass:"#7a9a3a",dirt:"#7a3d24",stone:"#6e5a58",leaf:"#4a6b22",sun:"#ffcf6b",seed:9},
    builds:[{label:"",play:"https://eaglercraft.com/play?version=26.3",local:"clients/26.3/index.html",dl:""}]},
   {id:"26.2", image:"images/26-2.webp", pop:2, title:"26.2", name:"Eaglercraft 26.2", group:"vanilla",

@@ -8,7 +8,7 @@
 
 ## Features
 
-- **43 versions, 86 builds.** Includes Eaglercraft 26.3, 26.2, 1.21.11, 1.20.6, 1.19.4, 1.16.5, 1.12.2, EaglercraftX 1.8.8, 1.7.10, 1.5.2, 1.0, every Beta and Alpha from Beta 1.9 down, Indev, Classic, Pre-Classic, Bedrock and modpacks.
+- **44 versions, 87 builds.** Includes Eaglercraft 26.4, 26.3, 26.2, 1.21.11, 1.20.6, 1.19.4, 1.16.5, 1.12.2, EaglercraftX 1.8.8, 1.7.10, 1.5.2, 1.0, every Beta and Alpha from Beta 1.9 down, Indev, Classic, Pre-Classic, Bedrock and modpacks.
 - **Clients** like Astra, Chromium, Resent, Tuff, Shadow and EaglerForge.
 - **Runs inside the launcher.** Most versions are hosted right here. The rest open on eaglercraft.com or on the client's own site.
 - **WASM or JS.** WASM is faster on recent Chrome, Edge and Firefox. JS works on more browsers.
