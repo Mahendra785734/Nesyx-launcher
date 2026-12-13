@@ -26,7 +26,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17121f">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-<link rel="stylesheet" href="css/launcher.css?v=48">
+<link rel="stylesheet" href="css/launcher.css?v=49">
 <script>document.documentElement.classList.add("boot");setTimeout(function(){document.documentElement.classList.remove("boot")},2500);try{var n=navigator,pf=localStorage.getItem("featherapp.perf")||"auto";if(pf==="on"||pf==="auto"&&(localStorage.getItem("featherapp.slow")==="1"||n.deviceMemory&&n.deviceMemory<=4||n.hardwareConcurrency&&n.hardwareConcurrency<=2||n.connection&&n.connection.saveData))document.documentElement.classList.add("lite")}catch(e){}try{if(localStorage.getItem("eag.theme")==="oled")document.documentElement.setAttribute("data-theme","oled");var b=localStorage.getItem("eag.bg");if(b&&b!=="classic")document.documentElement.setAttribute("data-bg",b)}catch(e){}</script>
 </head>
 <body data-page="installations" data-bg="images/home-bg.png">
@@ -35,6 +35,7 @@
     <section class="page ipage">
       <h1 class="h">Installations</h1>
       <p class="lead">Install the extra versions and clients you want to play. Each one you install shows up on the <a href="versions.html">Versions page</a> next to the others, and your list syncs to your account when you're signed in.</p>
+      <div class="itabs" id="tabs" role="tablist" aria-label="Type of client"></div>
       <div class="vtools">
         <label class="vsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="sr">Search installations</span><input id="q" type="search" placeholder="Search installations..." autocomplete="off"></label>
       </div>
@@ -47,13 +48,21 @@
 <script src="js/launcher.js?v=42"></script>
 <script>
 {
-const {$, $$, esc, vers, list, byId, build, playHref, paint, launch, toast, installs, ICON} = window.L;
+const {$, $$, esc, vers, list, byId, store, build, playHref, paint, launch, toast, installs, ICON} = window.L;
 /* everything marked catalog:true in js/clients.js. New clients go there too, so the main lists stay short. */
 const cat = list.filter(v => v.catalog);
 /* sections: vanilla versions by era, then every other kind of client under its edition's name (Modded, Hylex...) */
 const EDS = Object.fromEntries((window.EDITIONS || []).map(e => [e.id, e.name]));
+/* one tab per list on the Versions page (Java, Modded...). Java and Modded always show; the others once they have something to install */
+const edOf = v => v.edition || "java";
+const TABS = (window.EDITIONS || [{id:"java", name:"Java"}, {id:"modded", name:"Modded"}]).filter(e => e.id === "java" || e.id === "modded" || cat.some(v => edOf(v) === e.id));
+let tab = new URLSearchParams(location.search).get("ed") || store.get("eag.instTab") || "java";
+if (!TABS.some(e => e.id === tab)) tab = "java";
 function era(v){
-  if (v.group !== "vanilla") return (EDS[v.edition || "java"] || "Other") + " clients";
+  if (v.group !== "vanilla"){ /* clients go under their Minecraft version, like on the Versions page */
+    const m = String(vers(v)[0] || "").match(/(\d+)\.(\d+)/);
+    return m ? (+m[1] === 1 ? "1." + m[2] + ".x" : m[1] + ".x") : "Other";
+  }
   const id = v.id.toLowerCase();
   if (id === "classic" || id === "pre-classic") return "Classic and Pre-Classic";
   if (id.startsWith("indev") || /^(a|alpha-)\d/.test(id)) return "Alpha and Indev";
@@ -73,20 +82,28 @@ function row(v, mine){
 }
 function render(){
   const q = $("#q").value.trim().toLowerCase();
-  const hit = v => !q || (v.title + " " + v.name + " " + v.desc + " " + vers(v).join(" ")).toLowerCase().includes(q);
+  const ed = TABS.find(e => e.id === tab);
+  $("#tabs").innerHTML = TABS.map(e => { const n = cat.filter(v => edOf(v) === e.id).length;
+    return `<button type="button" role="tab" data-tab="${esc(e.id)}" aria-selected="${e.id === tab}">${esc(e.name)}<small>${n}</small></button>`; }).join("");
+  const hit = v => edOf(v) === tab && (!q || (v.title + " " + v.name + " " + v.desc + " " + vers(v).join(" ")).toLowerCase().includes(q));
   const mine = installs.all().map(byId).filter(v => v.catalog && hit(v));
   $("#mine").innerHTML = mine.length ? `<h2 class="ihead">Your installations <small>${mine.length}</small></h2><div class="ilist">${mine.map(v => row(v, true)).join("")}</div>` : "";
   const groups = new Map();
-  for (const v of cat) if (!installs.has(v.id) && hit(v)){ const g = era(v); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(v); }
+  const pool = cat.filter(v => edOf(v) === tab);
+  /* clients: newest Minecraft version first */
+  if (tab !== "java") pool.sort((a, b) => { const k = v => (String(vers(v)[0] || "").match(/\d+/g) || []).map(Number); const x = k(a), y = k(b);
+    for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (y[i] || 0) - (x[i] || 0); return 0; });
+  for (const v of pool) if (!installs.has(v.id) && hit(v)){ const g = era(v); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(v); }
   $("#cat").innerHTML = groups.size
     ? `<h2 class="ihead">Available to install</h2>` + [...groups].map(([g, vs]) => `<h3 class="vfam"><span>${esc(g)}</span><small>${vs.length}</small></h3><div class="ilist">${vs.map(v => row(v, false)).join("")}</div>`).join("")
-    : q ? '<p class="lead">Nothing matches that search.</p>' : '<div class="vempty"><strong>You installed everything</strong><p>Every installation is on your Versions page now. New ones will show up here when they come out.</p></div>';
+    : q ? '<p class="lead">Nothing matches that search.</p>' : !pool.length ? `<div class="vempty"><strong>No ${esc(ed.name)} installations yet</strong><p>New ${esc(ed.name)} clients will show up here when they're added.</p></div>` : '<div class="vempty"><strong>You installed everything</strong><p>Every installation is on your Versions page now. New ones will show up here when they come out.</p></div>';
   requestAnimationFrame(() => $$("[data-art]").forEach(c => paint(c, byId(c.dataset.art).scene, 4)));
 }
 $("#q").addEventListener("input", render);
 document.addEventListener("eag-installs", render);
 document.addEventListener("click", e => {
   const t = e.target.closest("button,a"); if (!t) return;
+  if (t.dataset.tab){ tab = t.dataset.tab; store.set("eag.instTab", tab); history.replaceState(null, "", "?ed=" + encodeURIComponent(tab)); render(); return; }
   if (t.dataset.add){ const v = byId(t.dataset.add); installs.add(v.id); toast(v.name + " installed. Find it on your Versions page"); }
   if (t.dataset.rm){ const v = byId(t.dataset.rm); installs.remove(v.id); toast(v.name + " uninstalled"); }
   if (t.dataset.go){ const v = byId(t.dataset.go); launch(v, build(v), e); }
