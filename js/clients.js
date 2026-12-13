@@ -350,7 +350,11 @@ window.VERSIONS = [
    desc:"An Eaglercraft 1.14.4 client (v0.3 beta), made for SolixiteMC.",
    scene:{sky:"#d2ae62",sky2:"#1a1712",grass:"#4fa83a",dirt:"#7a4a30",stone:"#6e6a66",leaf:"#2c6d27",sun:"#fff1cf",seed:92},
    /* hosted on the versions1 site (window.VERSIONS1) because this site is close to the 1 GB limit */
-   builds:[{ver:"1.14.4",label:"WASM",play:"",local:window.VERSIONS1 + "solix-1.14.4-wasm/index.html",dl:""}]}
+   builds:[{ver:"1.14.4",label:"WASM",play:"",local:window.VERSIONS1 + "solix-1.14.4-wasm/index.html",dl:""}]},
+  {id:"updraft", image:"images/updraft.webp", banner:"images/updraft-banner.webp", pop:25, title:"Updraft", name:"Updraft Client", group:"modded", edition:"modded", tag:"New", catalog:true,
+   desc:"An Eaglercraft 1.14.4 client by UpdraftStudios (beta).", credit:"UpdraftStudios",
+   scene:{sky:"#3ee8a0",sky2:"#0c2a24",grass:"#4fa83a",dirt:"#7a4a30",stone:"#6e7a76",leaf:"#2c6d27",sun:"#f4ff9a",seed:93},
+   builds:[{ver:"1.14.4",label:"WASM",play:"",local:window.VERSIONS1 + "updraft-1.14.4-wasm/index.html",dl:""}]}
 ];
 /* Where an isolated build (one that needs its own tab, like Bedrock) opens. On Vercel, vercel.json forwards the
    game's network calls (__cronus/) to the build's server, so the page needs nothing more. Anywhere else (GitHub
