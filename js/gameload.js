@@ -29,6 +29,27 @@
     : u.startsWith(MODPACKS) ? "clients/_modpacks/" + u.slice(MODPACKS.length) : u;
   /* the shared game settings: also on pages that don't load launcher.js (launch.html) */
   if (!window.FGame && document.currentScript) { const sc = document.createElement("script"); sc.src = document.currentScript.src.replace(/gameload\.js.*$/, "gamesettings.js?v=1"); document.head.appendChild(sc); }
+  /* "Clear game cache" (play.html's ... menu): drops this client's downloaded game files from the app's saved
+     copy (sw.js, feather-games-v1), so the next start downloads them fresh. Worlds, settings and the profile live in
+     the browser's own storage (IndexedDB / localStorage) and are left alone. Resolves with how many files were removed. */
+  window.L_clearGameCache = async function (src) {
+    if (!window.caches) return 0;
+    const page = new URL(viaApp(src.split("?")[0]), location.href).href;
+    const dir = page.slice(0, page.lastIndexOf("/") + 1);
+    /* only a client's own folder, never a shared one like clients/ or clients/_extras/ */
+    const own = /\/clients\/(?:_(?:extras|v1|v2|modpacks)\/)?[^/]+\//.test(new URL(dir).pathname);
+    const parts = new Set([page, ...(((window.CLIENT_FILES || {})[src.split("?")[0]] || {}).epw || []).map(u => new URL(viaApp(u), location.href).href)]);
+    let n = 0;
+    for (const name of await caches.keys()) {
+      if (!name.startsWith("feather-games-")) continue;
+      const c = await caches.open(name);
+      for (const req of await c.keys()) {
+        const u = req.url.split("?")[0];
+        if (own ? u.startsWith(dir) : parts.has(u)) { await c.delete(req); n++; }
+      }
+    }
+    return n;
+  };
   window.L_mountGame = function (wrap, opt) {
     const sizes = window.CLIENT_SIZES || {};
     const total = sizes[opt.src.split("?")[0]] || 0;

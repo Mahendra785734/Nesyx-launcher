@@ -9,7 +9,7 @@
    - The Official Modpacks are asked for as clients/_modpacks/<path>: they come from GitHub's raw file server,
      which sends them as plain text, so they're handed back as web pages.
    Bump VERSION to drop the saved launcher files (saved games are kept). */
-const VERSION = "15";
+const VERSION = "16";
 const SHELL = "feather-shell-v" + VERSION, GAMES = "feather-games-v1";
 const EXTRAS = "https://eaglercraftlaunchers.github.io/featherlauncher-clientextras/";
 /* keep in step with window.VERSIONS1 / VERSIONS2 in js/clients.js */

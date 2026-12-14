@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17121f">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-<link rel="stylesheet" href="css/launcher.css?v=51">
+<link rel="stylesheet" href="css/launcher.css?v=52">
 <script>document.documentElement.classList.add("boot");setTimeout(function(){document.documentElement.classList.remove("boot")},2500);try{var n=navigator,pf=localStorage.getItem("featherapp.perf")||"auto";if(pf==="on"||pf==="auto"&&(localStorage.getItem("featherapp.slow")==="1"||n.deviceMemory&&n.deviceMemory<=4||n.hardwareConcurrency&&n.hardwareConcurrency<=2||n.connection&&n.connection.saveData))document.documentElement.classList.add("lite")}catch(e){}try{if(localStorage.getItem("eag.theme")==="oled")document.documentElement.setAttribute("data-theme","oled");var b=localStorage.getItem("eag.bg");if(b&&b!=="classic")document.documentElement.setAttribute("data-bg",b)}catch(e){}</script>
 </head>
 <body data-page="play" data-bg="images/home-bg.png">
@@ -22,12 +22,37 @@
     <section class="page" style="max-width:none;display:flex;flex-direction:column;gap:12px;padding-top:20px;min-height:0">
       <div class="acts">
         <a class="back" href="versions.html" style="margin:0"><i></i>ALL VERSIONS</a>
-        <strong id="gTitle" style="font-weight:800;font-size:22px;margin-right:auto"></strong>
-        <button class="btn ghost sm" type="button" id="gReport" data-report="">Report a problem</button>
-        <button class="btn ghost sm" type="button" id="gFull">Fullscreen</button>
-        <a class="btn ghost sm" id="gNew" target="_blank" rel="noopener">Open on its own</a>
       </div>
       <div id="gWrap" style="position:relative;flex:1;min-height:60vh;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000"></div>
+      <!-- control bar under the game: which client, who you're playing as, and the game's buttons -->
+      <div class="gbar" id="gBar">
+        <div class="gb-who">
+          <span class="gb-ico"><img id="gIco" alt="" hidden></span>
+          <span class="gb-txt"><strong id="gTitle"></strong><small id="gSub"></small></span>
+        </div>
+        <a class="gb-me" id="gMe" href="skins.html" title="Change your name and skin">
+          <canvas id="gHead" width="8" height="8" aria-hidden="true"></canvas>
+          <span><small id="gMeSub">Playing as</small><b id="gMeName"></b></span>
+        </a>
+        <div class="gb-acts">
+          <button class="gb-btn" type="button" id="gFull" title="Fullscreen (Esc to leave)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Fullscreen</span></button>
+          <button class="gb-btn" type="button" id="gKeys" aria-haspopup="true" aria-expanded="false" title="Your key binds"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h1M10 10h1M13.5 10h1M17 10h.5M7.5 14h9"/></svg><span>Controls</span></button>
+          <button class="gb-btn" type="button" id="gReload" title="Restart the game"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.35-5.65M20 4v5h-5"/></svg><span>Reload</span></button>
+          <button class="gb-btn gb-only" type="button" id="gMore" aria-haspopup="true" aria-expanded="false" aria-label="More options" title="More"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+          <a class="gb-btn gb-quit" id="gQuit" href="versions.html" title="Leave the game"><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Leave game</span></a>
+        </div>
+        <div class="gb-pop" id="gKeysPop" hidden>
+          <div class="gb-pophead"><strong>Controls</strong><a href="settings.html#game">Change keys</a></div>
+          <div class="gb-keys" id="gKeyList"></div>
+          <p class="gb-note">Your key binds from the launcher's Game settings. Click the game to give it the keyboard.</p>
+        </div>
+        <div class="gb-pop gb-menu" id="gMorePop" hidden>
+          <a id="gNew" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>Open in new tab</a>
+          <button type="button" id="gCopy"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>Copy game link</button>
+          <button type="button" id="gClear"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span>Clear game cache</span></button>
+          <button type="button" id="gReport" data-report=""><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Report a problem</button>
+        </div>
+      </div>
     </section>
   </div>
 </div>
@@ -36,7 +61,7 @@
 <script src="js/launcher.js?v=44"></script>
 <script src="js/dropdown.js?v=1"></script>
 <script src="js/client-sizes.js"></script>
-<script src="js/gameload.js"></script>
+<script src="js/gameload.js?v=2"></script>
 <script>
 {
 const {$, $$, esc, slug, buildSlug, findBuild, playHref, list, byId, bySlug, state, store, build, paint, setBg, setStatus, launch, toast, renderUser, ICON, groups} = window.L;
@@ -45,11 +70,15 @@ const wrap = $("#gWrap");
 if (!hit){
   $("#gTitle").textContent = "Version not found";
   wrap.innerHTML = '<div class="panel" style="margin:20px">That version isn\'t in the launcher. <a href="versions.html" style="text-decoration:underline">Pick one from the list</a>.</div>';
-  $("#gFull").hidden = true; $("#gNew").hidden = true;
+  $("#gBar").hidden = true;
 } else {
   const {v, b} = hit;
+  /* no game running in the box (coming soon / plays on eaglercraft.com): only the buttons that still make sense */
+  const gameOff = () => { $("#gFull").hidden = $("#gKeys").hidden = $("#gReload").hidden = true; $("#gQuit").querySelector("span").textContent = "Back"; };
   document.title = `${v.name} · FeatherLauncher`;
-  $("#gTitle").textContent = v.name + (L.bName(b) ? " · " + L.bName(b) : "");
+  $("#gTitle").textContent = v.name;
+  $("#gSub").textContent = [b.ver, L.bName(b)].filter(Boolean).join(" · ") || "Runs in this launcher";
+  if (v.icon || v.image){ $("#gIco").src = v.icon || v.image; $("#gIco").hidden = false; }
   $("#gReport").dataset.report = v.id;
   setBg(v.scene, true); setStatus(v, b);
   /* play.html?join=wss://...#version passes the server on to the game, which connects when it starts */
@@ -58,7 +87,7 @@ if (!hit){
   if (b.isolated){
     /* Bedrock and other builds that need their own tab can't run in this frame: go straight to the game */
     wrap.innerHTML = '<div class="panel" style="margin:20px">Opening the game in this tab...</div>';
-    $("#gFull").hidden = true; $("#gNew").hidden = true;
+    $("#gBar").hidden = true;
     location.replace(L_isoHref(b));
   } else if (b.local){
     /* FeatherLauncher loading screen while the game downloads and starts (js/gameload.js) */
@@ -71,22 +100,94 @@ if (!hit){
     frame.addEventListener("load", () => {
       document.documentElement.classList.add("gaming");  /* background fades out and stops moving while the game runs */
       focusGame();
-      try { frame.contentWindow.addEventListener("pointerdown", focusGame, true); frame.contentWindow.addEventListener("mousedown", focusGame, true); } catch (e) {}
+      try { frame.contentWindow.addEventListener("pointerdown", focusGame, true); frame.contentWindow.addEventListener("mousedown", focusGame, true); frame.contentWindow.addEventListener("pointerdown", closePops, true); } catch (e) {}
     });
-    wrap.addEventListener("pointerdown", focusGame);
+    wrap.addEventListener("pointerdown", () => { closePops(); focusGame(); });
     /* Keys pressed while this page has focus (e.g. after clicking a button above) go back to the game */
     addEventListener("keydown", e => { if (document.activeElement !== frame && !e.target.closest?.("input,textarea,select,.dd,.ddlist,dialog[open]")) focusGame(); });
     addEventListener("focus", () => setTimeout(focusGame, 0));
     document.addEventListener("fullscreenchange", () => setTimeout(focusGame, 0));
   } else if (!b.play){
     wrap.innerHTML = `<div class="panel" style="margin:20px"><h2>Coming soon</h2><p>${esc(v.name)}'s game files haven't been added to the launcher yet. Check back soon.</p><p style="margin-top:14px"><a class="btn ghost sm" href="versions.html">Pick another version</a></p></div>`;
-    $("#gNew").hidden = true; $("#gFull").hidden = true;
+    gameOff(); $("#gNew").hidden = true;
   } else {
     wrap.innerHTML = `<div class="panel" style="margin:20px"><h2>Not installed here yet</h2><p>This build's game files haven't been added to the launcher, so it plays on eaglercraft.com for now.</p><p style="margin-top:14px"><a class="btn play sm" href="${esc(b.play)}" target="_blank" rel="noopener">${ICON.play}Play on eaglercraft.com</a></p></div>`;
-    $("#gNew").href = b.play;
+    $("#gNew").href = b.play; gameOff();
   }
   $("#gFull").addEventListener("click", () => { const f = wrap.querySelector("iframe") || wrap; (f.requestFullscreen ? f.requestFullscreen() : Promise.reject()).catch(() => toast("Fullscreen isn't available here")); });
+  $("#gReload").addEventListener("click", () => location.reload());
+  /* Clear game cache: asks once (the label changes), then removes this client's saved game files and restarts it.
+     Worlds, settings and the profile aren't touched. */
+  const clr = $("#gClear"), clrLabel = clr.querySelector("span");
+  if (!b.local) clr.hidden = true;
+  clr.addEventListener("click", async e => {
+    e.stopPropagation();
+    if (!clr.classList.contains("sure")){
+      clr.classList.add("sure"); clrLabel.textContent = "Click again to clear";
+      clearTimeout(clr.t); clr.t = setTimeout(() => { clr.classList.remove("sure"); clrLabel.textContent = "Clear game cache"; }, 4000);
+      return;
+    }
+    clearTimeout(clr.t); clr.disabled = true; clrLabel.textContent = "Clearing...";
+    try {
+      const n = await L_clearGameCache(b.local);
+      toast(n ? "Game cache cleared. Restarting..." : "Nothing saved for this game. Restarting...");
+      setTimeout(() => location.reload(), 900);
+    } catch (err) {
+      toast("Couldn't clear the game cache"); clr.disabled = false; clr.classList.remove("sure"); clrLabel.textContent = "Clear game cache";
+    }
+  });
+  $("#gCopy").addEventListener("click", () => {
+    const url = new URL(location.href); url.search = ""; url.hash = buildSlug(v, b);
+    (navigator.clipboard ? navigator.clipboard.writeText(url.href) : Promise.reject()).then(() => toast("Link copied"), () => toast("Couldn't copy the link"));
+    closePops();
+  });
 }
+
+/* ---------- control bar: who you're playing as (name and skin from the Skins page) ---------- */
+function drawMe(){
+  const name = (store.get("eag.name") || "Player").replace(/[^A-Za-z0-9_]/g, "_").slice(0, 16) || "Player";
+  const acct = window.EAG_ACCOUNT, signed = !!(acct && acct.user);
+  $("#gMeName").textContent = name;
+  $("#gMeSub").textContent = signed ? "Signed in · playing as" : "Playing as";
+  $("#gMe").classList.toggle("on", signed);
+  const g = $("#gHead").getContext("2d");
+  g.imageSmoothingEnabled = false;
+  let rec = null; try { rec = window.FSkins ? FSkins.saved() : JSON.parse(localStorage.getItem("eag.skin") || "null"); } catch (e) {}
+  const plain = () => { g.clearRect(0, 0, 8, 8); const rows = ["HHHHHHHH", "HHHHHHHH", "HssssssH", "ssssssss", "swessews", "sssnnsss", "ssmmmmss", "ssssssss"];
+    const C = {H: "#3a2713", s: "#b8835e", w: "#f4f4f4", e: "#4656b0", n: "#8f644a", m: "#6a3428"};
+    rows.forEach((r, y) => [...r.slice(0, 8)].forEach((k, x) => { g.fillStyle = C[k]; g.fillRect(x, y, 1, 1); })); };
+  if (!rec || !rec.png){ plain(); return; }
+  const img = new Image();
+  img.onload = () => { g.clearRect(0, 0, 8, 8); g.drawImage(img, 8, 8, 8, 8, 0, 0, 8, 8); g.drawImage(img, 40, 8, 8, 8, 0, 0, 8, 8); };
+  img.onerror = plain;
+  img.src = rec.png;
+}
+drawMe();
+document.addEventListener("eag-account", drawMe);
+addEventListener("storage", e => { if (e.key === "eag.name" || e.key === "eag.skin") drawMe(); });
+
+/* ---------- control bar: Controls and More pop-ups ---------- */
+const pops = {gKeys: $("#gKeysPop"), gMore: $("#gMorePop")};
+function closePops(){ const c = $("#gClear"); if (c && c.classList.contains("sure") && !c.disabled){ c.classList.remove("sure"); c.querySelector("span").textContent = "Clear game cache"; } for (const [id, pop] of Object.entries(pops)){ pop.hidden = true; $("#" + id).setAttribute("aria-expanded", "false"); } }
+function fillKeys(){
+  const G = window.FGame;
+  if (!G){ $("#gKeyList").innerHTML = '<p class="gb-note">Key binds are still loading.</p>'; return; }
+  const v = G.get(), skip = /^key\.(hotbar\.[2-8]|smoothCamera|advancements|command)$/;
+  $("#gKeyList").innerHTML = G.KEYBINDS.filter(([k]) => !skip.test(k)).map(([k, lab]) =>
+    `<div><span>${esc(k === "key.hotbar.1" ? "Hotbar slots" : k === "key.hotbar.9" ? "" : lab)}</span><kbd>${esc(k === "key.hotbar.1" ? G.keyLabel(v["key.hotbar.1"]) + " to " + G.keyLabel(v["key.hotbar.9"]) : G.keyLabel(v[k]))}</kbd></div>`)
+    .filter(h => !h.includes("<span></span>")).join("");
+}
+for (const [id, pop] of Object.entries(pops)) $("#" + id).addEventListener("click", e => {
+  e.stopPropagation();
+  const open = pop.hidden;
+  closePops();
+  if (!open) return;
+  if (id === "gKeys") fillKeys();
+  pop.hidden = false; $("#" + id).setAttribute("aria-expanded", "true");
+});
+document.addEventListener("click", e => { if (!e.target.closest(".gb-pop")) closePops(); });
+$("#gMorePop").addEventListener("click", e => { if (e.target.closest("a")) closePops(); });
+addEventListener("keydown", e => { if (e.key === "Escape") closePops(); }, true);
 addEventListener("hashchange", () => location.reload());
 }
 </script>
