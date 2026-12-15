@@ -292,6 +292,15 @@ function report(){
     "---", `- Browser: ${d.br} on ${d.os}${d.mem ? `, ${d.mem} memory` : ""}${d.cores ? `, ${d.cores} cores` : ""}`,
     `- WebAssembly: ${d.wasm ? "yes" : "no"} · Opens in: ${state.mode === "page" ? "this window" : "new tab"} · Performance mode: ${L.isLite() ? "on" : "off"}${L.APP ? " · Installed app" : ""}`,
     `- Site: ${location.host || "local file"} · Page: ${page || "?"}`];
+  /* how the last start of this version went (js/gameload.js): where it stopped and its last error */
+  const g = v && window.L_gameLog && L_gameLog();
+  if (g && g.vid === v.id){
+    const used = lines.slice(6).join("\n").length, room = 590 - used;
+    const last = g.lines[g.lines.length - 1] || "nothing logged";
+    const how = g.started ? "reached the game" : g.stalled ? "stuck after: " + last : g.err && g.err === last ? "" : "last line: " + last;
+    const t = `- Game (${g.sub || g.id}): ` + [how, g.err ? "Error: " + g.err : ""].filter(Boolean).join(" · ");
+    if (room > 40) lines.push(t.length > room ? t.slice(0, room - 1) + "…" : t);
+  }
   return {title: `${what}: ${kind}`, body: lines.join("\n"), v: v ? v.id : "launcher", b: b ? bName(b) : "", kind, what,
     text: $("#repD").value.trim(), info: lines.slice(6).join("\n").replace(/^- /gm, "")};
 }

@@ -744,6 +744,14 @@ html[data-theme="oled"] .vsort.ddopen,html[data-theme="oled"] .dselect.ddopen{ou
 @keyframes glFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes glBusy{0%{transform:translateX(-110%)}100%{transform:translateX(310%)}}
 @media (prefers-reduced-motion:reduce){.gl-logo img,.gl-bar.busy i{animation:none}}
+/* note over a game that stopped with an error or looks stuck while starting (js/gameload.js) */
+.gwarn{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:3;width:min(460px,calc(100% - 32px));padding:16px 18px;border-radius:16px;background:#1d1a24f2;border:1px solid #ffffff1f;box-shadow:0 18px 40px #0009;color:#f2eefa;font-size:14px;line-height:1.45}
+.gwarn strong{display:block;font-size:16px;margin-bottom:4px}
+.gwarn p{margin:0;color:#c9c1d8}
+.gwarn code{display:block;margin-top:4px;padding:8px 10px;border-radius:8px;background:#0006;color:#ffb4a8;font-size:12.5px;white-space:pre-wrap;word-break:break-word}
+.gwarn .gw-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.gwarn.hint{top:auto;bottom:16px;width:auto;max-width:calc(100% - 32px);padding:10px 16px;border-radius:99px;text-align:center;pointer-events:none}
+html[data-theme="oled"] .gwarn{background:#000000f2}
 /* "By Hylex Clients · st4rf1re.space" under a client's description */
 .credit{margin:-6px 0 12px;color:#a9a2b8;font-size:13px}
 .ddesc + .credit{margin:4px 0 0;padding:0 4px}
