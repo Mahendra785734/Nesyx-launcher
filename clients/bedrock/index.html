@@ -107038,7 +107038,7 @@ playing.</p>
                                                                                                                                                 let extraWarm = null;
                                                                                                                                                 if (pak) {
                                                                                                                                                     const layout = JSON.parse(take(pak));
-                                                                                                                                                    const url = await packageUrl(new URL(q.get("pak") || "https://feather.jonstearns00-3.workers.dev/cronus.pak",location.href).href, layout);
+                                                                                                                                                    const pakUrl = new URL(q.get("pak") || "https://feather.jonstearns00-3.workers.dev/cronus.pak",location.href).href; const url = await packageUrl(pakUrl, layout).catch( (e) => { say(`could not store the game package (${e.message || e}), reading it from the server instead`); return pakUrl; }); /* FeatherLauncher */
                                                                                                                                                     for (const [name,[base]] of Object.entries(layout.groups))
                                                                                                                                                         groups[name] = [url, base];
                                                                                                                                                     if (layout.extra) {
@@ -107254,7 +107254,7 @@ playing.</p>
                                                                                                                                                 }
                                                                                                                                                 )();
                                                                                                                                                 tuning.CRONUS_FPS = fpsChoice || (weak ? "auto" : lite ? "60" : "display");
-                                                                                                                                                const audible = q.has("sound") && q.get("sound") !== "0";
+                                                                                                                                                const audible = q.get("sound") !== "0"; /* FeatherLauncher: sound on unless ?sound=0 */
                                                                                                                                                 if (!audible)
                                                                                                                                                     tuning.CRONUS_AUDIO = 0;
                                                                                                                                                 if (q.has("view"))
@@ -108314,7 +108314,7 @@ playing.</p>
                                                                                                                                                             );
                                                                                                                                                     }
                                                                                                                                                     ;
-                                                                                                                                                    for (const type of ["pointerdown", "mousedown", "keydown"])
+                                                                                                                                                    for (const type of ["pointerdown", "pointerup", "mousedown", "touchend", "click", "keydown"])
                                                                                                                                                         window.addEventListener(type, resume, true);
                                                                                                                                                     const open = async (buffer, ring, data, frames, channels, rate) => {
                                                                                                                                                         if (ctx)
@@ -108341,7 +108341,7 @@ playing.</p>
                                                                                                                                                         node.connect(new GainNode(ctx,{
                                                                                                                                                             gain: audible ? 1 : 0
                                                                                                                                                         })).connect(ctx.destination);
-                                                                                                                                                        log(`[page] sound at ${rate} Hz, ${!audible ? "muted, add ?sound to the address to hear it" : ctx.state === "running" ? "playing" : "starts on the first click or key press"}`);
+                                                                                                                                                        log(`[page] sound at ${rate} Hz, ${!audible ? "muted by ?sound=0" : ctx.state === "running" ? "playing" : "starts on the first click or key press"}`);
                                                                                                                                                     }
                                                                                                                                                     ;
                                                                                                                                                     return (...args) => open(...args).catch( (e) => log(`[page] sound failed: ${e}`));
