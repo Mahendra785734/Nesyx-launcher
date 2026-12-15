@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · FeatherLauncher</title>
+<!-- seo -->
+<meta name="robots" content="noindex">
+<link rel="preload" href="fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/silkscreen-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/silkscreen-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17121f">
+<link rel="stylesheet" href="css/launcher.css?v=53">
+<script>document.documentElement.classList.add("boot");setTimeout(function(){document.documentElement.classList.remove("boot")},2500);try{if(localStorage.getItem("eag.theme")==="oled")document.documentElement.setAttribute("data-theme","oled");var b=localStorage.getItem("eag.bg");if(b&&b!=="classic")document.documentElement.setAttribute("data-bg",b)}catch(e){}</script>
+<style>
+.agate{text-align:center;padding:34px 22px}
+.agate p{color:var(--mute);margin:0 auto 14px;max-width:54ch}
+.agate ol{text-align:left;max-width:54ch;margin:0 auto 14px;color:#d4cee0;line-height:1.6}
+.agate code,.rep code{background:#0f0c15;border:1px solid var(--line);border-radius:8px;padding:2px 7px;font-size:14px;overflow-wrap:anywhere}
+.seg.atabs{margin:0 0 16px;max-width:640px}
+.rep{border-top:1px solid var(--line);padding:16px 0}
+.rep:first-of-type{border-top:0}
+.rep h3{margin:0 0 4px;font-size:18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rep .meta{color:var(--mute);font-size:13px;margin:0 0 10px}
+.rep .note{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.rep .msgs{background:#0f0c15;border:1px solid var(--line);border-radius:14px;padding:10px 12px;max-height:340px;overflow:auto;display:grid;gap:4px;margin:0 0 12px;font-size:14px}
+html[data-theme="oled"] .rep .msgs,html[data-theme="oled"] .agate code{background:#000}
+.rep .msgs div{white-space:pre-wrap;overflow-wrap:anywhere}
+.rep .msgs b{font-weight:800}
+.rep .msgs b.them{color:#ffb4b4}
+.rep .msgs small{color:var(--mute);margin-right:6px}
+.rep .abtns{display:flex;gap:8px;flex-wrap:wrap}
+.tag.open{background:#ef4444;color:#fff}
+.tag.done{background:#2a2238}
+.aempty{color:var(--mute);margin:6px 0 0}
+</style>
+</head>
+<body data-page="admin" data-bg="images/home-bg.png">
+<div class="app">
+  <div class="main">
+    <section class="page">
+      <h1 class="h">Admin</h1>
+      <p class="lead" id="aLead">Chat reports, problem reports and chat bans. Only the launcher owner can open this.</p>
+      <div class="panel agate" id="gate">
+        <h2 id="gateT">Loading...</h2>
+        <div id="gateP"></div>
+        <button class="btn play sm" type="button" id="gateIn" hidden>Sign in with Google</button>
+      </div>
+      <div id="aMain" hidden>
+        <div class="seg atabs" role="tablist" aria-label="Show">
+          <button type="button" role="tab" data-tab="chat" aria-pressed="true">Chat reports <span id="nChat"></span></button>
+          <button type="button" role="tab" data-tab="problems" aria-pressed="false">Problem reports <span id="nProb"></span></button>
+          <button type="button" role="tab" data-tab="bans" aria-pressed="false">Chat bans <span id="nBan"></span></button>
+        </div>
+        <div class="panel" id="tab-chat"><div id="chatList"><p class="aempty">Loading...</p></div></div>
+        <div class="panel" id="tab-problems" hidden><div id="probList"><p class="aempty">Loading...</p></div></div>
+        <div class="panel" id="tab-bans" hidden><div id="banList"><p class="aempty">Loading...</p></div></div>
+      </div>
+    </section>
+  </div>
+</div>
+<script src="js/clients.js"></script>
+<script src="js/launcher.js?v=45"></script>
+<script src="js/chatfilter.js?v=1"></script>
+<script src="js/chat.js?v=1"></script>
+<script>
+/* Admin page: only works for someone with a document admins/<uid> in Firestore (made by hand in the Firebase
+   console). firestore.rules decides what this page can read, so anyone else who opens it just sees "not allowed".
+   Shows chat reports (with the reported chat), problem reports, and lets the owner ban someone from sending chat messages. */
+{
+const {$, $$, esc, toast} = window.L;
+const F = () => window.EAG_FRIENDS, A = () => F().api, C = () => window.EAG_CHAT;
+let s = null, reports = [], problems = [], bans = [];
+const when = t => t ? new Date(t).toLocaleString([], {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}) : "";
+
+function gate(title, html, signIn){
+  $("#gate").hidden = false; $("#aMain").hidden = true;
+  $("#gateT").textContent = title; $("#gateP").innerHTML = html || ""; $("#gateIn").hidden = !signIn;
+}
+async function list(col, order){
+  const res = await A().call(s, A().base() + ":runQuery", "POST", {structuredQuery: {from: [{collectionId: col}],
+    orderBy: order ? [{field: {fieldPath: order}, direction: "DESCENDING"}] : undefined, limit: 200}});
+  return (res || []).filter(r => r.document).map(r => C().row(r.document));
+}
+async function start(){
+  const a = window.EAG_ACCOUNT;
+  if (!a || !a.enabled) return gate("Not available", "<p>Sign-in is turned off on this copy of FeatherLauncher.</p>");
+  if (!a.ready) return;
+  if (!a.user) return gate("Sign in", "<p>Sign in with the owner's Google account.</p>", true);
+  if (!F()) return setTimeout(start, 100);
+  s = await A().session(); if (!s) return gate("Sign in", "<p>Sign in with the owner's Google account.</p>", true);
+  let ok = false;
+  try { ok = !!await A().call(s, A().doc("admins", s.uid), "GET"); } catch (e) { ok = false; }
+  if (!ok) return gate("This page is only for the launcher owner", `<p>If you're the owner, turn it on once in the Firebase console:</p>
+    <ol><li>Open Firestore Database in the <b>featherlauncher-30f99</b> project.</li><li>Start a collection called <code>admins</code>.</li>
+    <li>Add a document with this ID (your account ID), and no fields: <code>${esc(s.uid)}</code></li><li>Reload this page.</li></ol>
+    <p>Also publish the newest <code>firestore.rules</code> (Firestore Database &gt; Rules).</p>`);
+  $("#gate").hidden = true; $("#aMain").hidden = false;
+  load();
+}
+async function load(){
+  try {
+    [reports, problems, bans] = await Promise.all([list("chatreports", "t"), list("reports", "t"), list("bans", "")]);
+  } catch (e) { console.warn("[admin]", e); toast(e.code === "permission-denied" ? "Blocked by the rules. Publish the newest firestore.rules." : "Couldn't load. Try again."); return; }
+  draw();
+}
+function draw(){
+  const open = reports.filter(r => r.status !== "done");
+  $("#nChat").textContent = open.length ? `(${open.length})` : ""; $("#nProb").textContent = problems.length ? `(${problems.length})` : ""; $("#nBan").textContent = bans.length ? `(${bans.length})` : "";
+  const banned = new Set(bans.map(b => b.id));
+  const sorted = open.concat(reports.filter(r => r.status === "done"));
+  $("#chatList").innerHTML = sorted.length ? sorted.map(r => `<div class="rep" data-id="${esc(r.id)}">
+      <h3><span class="tag ${r.status === "done" ? "done" : "open"}">${r.status === "done" ? "Done" : "Open"}</span>${esc(r.aboutName || "Player")} <small style="color:var(--mute);font-weight:500">reported for</small> ${esc(r.reason || "")}</h3>
+      <p class="meta">By ${esc(r.byName || "Player")} · ${esc(when(r.t))} · Reported account <code>${esc(r.about)}</code>${banned.has(r.about) ? " · <b style=\"color:#ffb4b4\">banned from chat</b>" : ""}</p>
+      ${r.note ? `<p class="note">"${esc(r.note)}"</p>` : ""}
+      <div class="msgs" data-msgs>${msgsHtml((r.msgs || []).map(m => ({them: m.by === "reported", name: m.by === "reported" ? r.aboutName : r.byName, text: m.text, t: m.t})), "Messages the reporter's launcher sent with the report:")}</div>
+      <div class="abtns">
+        <button class="btn ghost sm" type="button" data-full="${esc(r.id)}">Check full chat</button>
+        ${banned.has(r.about) ? `<button class="btn ghost sm" type="button" data-unban="${esc(r.about)}">Unban</button>` : `<button class="btn danger sm" type="button" data-ban="${esc(r.id)}">Ban ${esc(r.aboutName || "them")} from chat</button>`}
+        ${r.status === "done" ? "" : `<button class="btn ghost sm" type="button" data-done="${esc(r.id)}">Mark done</button>`}
+        <button class="btn ghost sm" type="button" data-del="chatreports/${esc(r.id)}">Delete</button>
+      </div></div>`).join("") : `<p class="aempty">No chat reports.</p>`;
+  $("#probList").innerHTML = problems.length ? problems.map(p => `<div class="rep">
+      <h3>${esc(p.kind || "Problem")}</h3><p class="meta">${esc(p.v || "")} ${esc(p.b || "")} · ${esc(when(p.t))}</p>
+      ${p.text ? `<p class="note">${esc(p.text)}</p>` : ""}${p.info ? `<p class="meta">${esc(p.info)}</p>` : ""}
+      <div class="abtns"><button class="btn ghost sm" type="button" data-del="reports/${esc(p.id)}">Delete</button></div></div>`).join("") : `<p class="aempty">No problem reports.</p>`;
+  $("#banList").innerHTML = bans.length ? bans.map(b => `<div class="rep"><h3>${esc(b.name || "Player")}</h3>
+      <p class="meta">Account <code>${esc(b.id)}</code> · ${esc(when(b.t))}${b.why ? " · " + esc(b.why) : ""}</p>
+      <div class="abtns"><button class="btn ghost sm" type="button" data-unban="${esc(b.id)}">Unban</button></div></div>`).join("") : `<p class="aempty">Nobody is banned from chat.</p>`;
+}
+function msgsHtml(list, title){
+  if (!list.length) return `<small>${esc(title)}</small><small>No messages.</small>`;
+  return `<small>${esc(title)}</small>` + list.map(m => `<div><small>${esc(when(m.t))}</small><b class="${m.them ? "them" : ""}">${esc(m.name || "Player")}:</b> ${esc(m.text)}</div>`).join("");
+}
+$$(".atabs [data-tab]").forEach(b => b.addEventListener("click", () => {
+  $$(".atabs [data-tab]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  ["chat", "problems", "bans"].forEach(t => $("#tab-" + t).hidden = t !== b.dataset.tab);
+}));
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "gateIn") return window.EAG_ACCOUNT.signIn();
+  if (!s) return;
+  const rep = id => reports.find(r => r.id === id);
+  try {
+    if (b.dataset.full){
+      const r = rep(b.dataset.full); b.disabled = true;
+      const all = await C().fetchMsgs(s, r.cid, 0, 300);
+      b.closest(".rep").querySelector("[data-msgs]").innerHTML = msgsHtml(all.map(m => ({them: m.by === r.about, name: m.by === r.about ? r.aboutName : m.by === r.by ? r.byName : m.by, text: m.text, t: m.t})), `Full chat from the database (${all.length} newest messages):`);
+      b.remove(); return;
+    }
+    if (b.dataset.ban){
+      const r = rep(b.dataset.ban);
+      if (!confirm(`Ban ${r.aboutName || "this player"} from sending chat messages? They can still play and read chats.`)) return;
+      await A().call(s, A().doc("bans", r.about), "PATCH", {fields: {name: A().str(r.aboutName || ""), why: A().str(r.reason || ""), t: {timestampValue: new Date().toISOString()}}});
+      toast("Banned from chat");
+    } else if (b.dataset.unban){
+      await A().call(s, A().doc("bans", b.dataset.unban), "DELETE"); toast("Unbanned");
+    } else if (b.dataset.done){
+      await A().call(s, A().doc("chatreports", b.dataset.done) + "?updateMask.fieldPaths=status", "PATCH", {fields: {status: A().str("done")}}); toast("Marked done");
+    } else if (b.dataset.del){
+      if (!confirm("Delete this report for good?")) return;
+      await A().call(s, `${A().base()}/${b.dataset.del}`, "DELETE"); toast("Deleted");
+    } else return;
+  } catch (err) { console.warn("[admin]", err); toast("That didn't work: " + (err.code || err.message)); b.disabled = false; return; }
+  load();
+});
+document.addEventListener("eag-account", start);
+start();
+}
+</script>
+</body>
+</html>

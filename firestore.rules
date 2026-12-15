@@ -1,6 +1,23 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function at(col, id) { return /databases/$(database)/documents/$(col)/$(id); }
+    // the owner: someone with a document admins/<their uid>, made by hand in the Firebase console (see admin.html)
+    function isAdmin() { return signedIn() && exists(at('admins', request.auth.uid)); }
+    function notBanned() { return !exists(at('bans', request.auth.uid)); }
+    // two people are friends once each has the other in profiles/<uid>.friends (js/friends.js)
+    function friends(a, b) {
+      return exists(at('profiles', a)) && exists(at('profiles', b))
+        && b in get(at('profiles', a)).data.friends && a in get(at('profiles', b)).data.friends;
+    }
+    // a chat id is the two uids, sorted, joined with "_"
+    function validChat(cid) {
+      return cid.matches('[A-Za-z0-9]{6,64}_[A-Za-z0-9]{6,64}') && cid.split('_')[0] < cid.split('_')[1];
+    }
+    function inChat(cid) { return signedIn() && validChat(cid) && request.auth.uid in cid.split('_'); }
+    function otherIn(cid) { return cid.split('_')[0] == request.auth.uid ? cid.split('_')[1] : cid.split('_')[0]; }
+
     // each signed-in person can only read and write their own settings
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
@@ -30,9 +47,70 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
       allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
     }
+    // ---- Friend chat (js/chat.js, friends.html) ----
+    // chats/<cid>/msgs/<id> = {by, text, t}. Only the two people in the chat can read it (the owner can too, but only
+    // for a chat someone reported). Sending needs both to still be friends (so blocking or removing a friend stops it),
+    // the sender not banned, and the same write to ping the other person's inbox, which allows one message a second.
+    match /chats/{cid}/msgs/{mid} {
+      allow read: if inChat(cid) || (validChat(cid) && isAdmin() && exists(at('flags', cid)));
+      allow create: if inChat(cid) && mid.matches('[A-Za-z0-9]{12,30}') && notBanned()
+        && friends(request.auth.uid, otherIn(cid))
+        && request.resource.data.keys().hasOnly(['by', 'text', 't'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 300
+        && request.resource.data.t == request.time
+        && getAfter(at('inbox', otherIn(cid))).data.unread[request.auth.uid] == request.time;
+    }
+    // inbox/<uid> = {unread: {<friend uid>: time of their newest unread message}}. Only the owner reads it and clears it.
+    // A friend can only set their own entry, to the current time, at most once a second.
+    match /inbox/{uid} {
+      allow get, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['unread']) && request.resource.data.get('unread', {}) is map;
+      allow create: if signedIn() && request.auth.uid != uid && notBanned() && friends(request.auth.uid, uid)
+        && request.resource.data.keys().hasOnly(['unread'])
+        && request.resource.data.unread.keys().hasOnly([request.auth.uid])
+        && request.resource.data.unread[request.auth.uid] == request.time;
+      allow update: if signedIn() && request.auth.uid != uid && notBanned() && friends(request.auth.uid, uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unread'])
+        && request.resource.data.unread.diff(resource.data.get('unread', {})).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.unread[request.auth.uid] == request.time
+        && request.time > resource.data.get('unread', {}).get(request.auth.uid, timestamp.value(0)) + duration.value(1, 's');
+    }
+    // flags/<cid> = {t}: someone in the chat reported it, so the owner may read that chat on admin.html
+    match /flags/{cid} {
+      allow get: if isAdmin();
+      allow create, update: if inChat(cid) && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t == request.time;
+      allow delete: if isAdmin();
+    }
+    // chat reports, read only by the owner on admin.html. Made by someone in the chat, about the other person.
+    match /chatreports/{id} {
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow create: if id.matches('[A-Za-z0-9]{12,30}') && inChat(request.resource.data.cid)
+        && request.resource.data.keys().hasOnly(['by', 'byName', 'about', 'aboutName', 'cid', 'reason', 'note', 'msgs', 't', 'status'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.about == otherIn(request.resource.data.cid)
+        && request.resource.data.byName is string && request.resource.data.byName.size() <= 40
+        && request.resource.data.aboutName is string && request.resource.data.aboutName.size() <= 40
+        && request.resource.data.reason is string && request.resource.data.reason.size() <= 40
+        && request.resource.data.note is string && request.resource.data.note.size() <= 500
+        && request.resource.data.msgs is list && request.resource.data.msgs.size() <= 40
+        && request.resource.data.t == request.time && request.resource.data.status == 'open';
+    }
+    // bans/<uid> = {t, why}: banned from sending chat messages. Set on admin.html. The person can see their own ban.
+    match /bans/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list, write: if isAdmin();
+    }
+    // admins/<uid>: made by hand in the Firebase console, never from the site. Someone can only check their own.
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+    }
     // problem reports (Report a problem, js/extras.js): anyone can add one, nobody can read, change or
-    // delete them from the site. Read them in the Firebase console (Firestore Database > reports).
+    // delete them from the site, except the owner on admin.html. Also in the Firebase console (Firestore Database > reports).
     match /reports/{id} {
+      allow read, delete: if isAdmin();
       allow create: if id.matches('[a-z0-9]{8,24}')
         && request.resource.data.keys().hasOnly(['v', 'b', 'kind', 'text', 'info', 't'])
         && request.resource.data.v is string && request.resource.data.v.size() <= 40
