@@ -105,10 +105,17 @@ async function save(c, key, res){
   if (res.status !== 200) return;
   await c.put(key, rewrap(res));
 }
+/* the download failed and there's no saved copy. Only say "offline" when the device is: a dropped or blocked
+   download on a working connection (school filters, a flaky network) gets its own message and a Try again button. */
 function notSaved(){
+  const offline = self.navigator.onLine === false;
+  const title = offline ? "This version isn't saved yet" : "Couldn't download this version";
+  const text = offline ? "You're offline. Play it once while you're online and it's saved on this device, so it works without the internet next time."
+    : "The download didn't finish. Check your connection (or a network filter that blocks github.io) and try again.";
   return new Response(`<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Not saved yet</title><body style="margin:0;height:100vh;display:grid;place-items:center;background:#17121f;color:#f2eefa;font:16px system-ui,sans-serif;text-align:center">
-<div style="max-width:420px;padding:24px"><h1 style="font-size:22px;margin:0 0 10px">This version isn't saved yet</h1>
-<p style="color:#b8aecd;margin:0">You're offline. Play it once while you're online and it's saved on this device, so it works without the internet next time.</p></div>`,
-    {status: 200, headers: {"Content-Type": "text/html; charset=utf-8"}});
+<title>${title}</title><body style="margin:0;height:100vh;display:grid;place-items:center;background:#17121f;color:#f2eefa;font:16px system-ui,sans-serif;text-align:center">
+<div style="max-width:420px;padding:24px"><h1 style="font-size:22px;margin:0 0 10px">${title}</h1>
+<p style="color:#b8aecd;margin:0 0 18px">${text}</p>
+<button onclick="location.reload()" style="font:inherit;font-weight:600;color:#fff;background:#7c4dff;border:0;border-radius:999px;padding:10px 22px;cursor:pointer">Try again</button></div>`,
+    {status: 200, headers: {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store"}});
 }
