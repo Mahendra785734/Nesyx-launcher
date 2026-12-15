@@ -9,11 +9,15 @@
    Two people are friends once each has added the other. Someone who added you shows as a request until you add them back.
    Nothing is written until you open the Friends page once, so players who never use it cost nothing.
 
+   - inbox/<uid>: {unread: {<friend uid>: time}}, set by friends who sent a chat message (js/chat.js). Checked with each
+     "I'm here" to show a dot on the Friends button.
+   Blocked people ("eag.friends.blocked", synced) are removed as friends and their requests are hidden.
+
    Status settings ("eag.friends.status", synced with your other settings): "all" (online + what you play, the default),
    "online" (online, but not the game) or "off" (appear offline). */
 (function () {
   if (window.EAG_FRIENDS) return;
-  const ON = "featherfriends.on", HAS = "featherfriends.has", EXT = "featherfriends.ext", STATUS = "eag.friends.status", IGN = "eag.friends.ignored", NAMES = "eag.friends.codes";
+  const ON = "featherfriends.on", HAS = "featherfriends.has", EXT = "featherfriends.ext", STATUS = "eag.friends.status", IGN = "eag.friends.ignored", NAMES = "eag.friends.codes", BLOCK = "eag.friends.blocked", BNAMES = "eag.friends.blockedNames";
   const BEAT = 120000, FRESH = 300000;   /* write "I'm here" every 2 minutes; someone counts as online for 5 */
   const ls = {get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }};
   const json = (k, d) => { try { return JSON.parse(ls.get(k)) || d; } catch (e) { return d; } };
@@ -126,8 +130,26 @@
     try { if (!await commit(s, [{update: {name: doc("profiles", s.uid), fields}, updateMask: {fieldPaths: mask}, currentDocument: {exists: true}, updateTransforms: tr}])) ls.set(HAS, ""); }
     catch (e) { if (e.code === "http-400") ls.set(HAS, ""); else console.warn("[friends] status", e.code || e); }
   }
+  /* unread chat messages: one read of inbox/<me> with each "I'm here", only for people who use Friends */
+  let unread = {};
+  async function inbox(){
+    if (gameTab || document.hidden) return unread;
+    const s = lastS || await session(); if (!s || ls.get(HAS) !== s.uid) return unread;
+    try {
+      const d = await call(s, doc("inbox", s.uid), "GET");
+      const m = d && d.fields && d.fields.unread && d.fields.unread.mapValue && d.fields.unread.mapValue.fields || {}, bl = new Set(blocked());
+      unread = {}; for (const k in m) if (!bl.has(k)) unread[k] = val(m[k]) || 1;
+    } catch (e) { if (e.code !== "permission-denied") console.warn("[friends] inbox", e.code || e); }
+    dot(); return unread;
+  }
+  function dot(){
+    const n = Object.keys(unread).length, a = document.querySelector('.rail a[href="friends.html"]'); if (!a) return;
+    let d = a.querySelector(".rdot"); if (!d){ a.style.position = "relative"; a.insertAdjacentHTML("beforeend", '<span class="rdot" hidden></span>'); d = a.querySelector(".rdot"); }
+    d.hidden = !n; d.textContent = n > 9 ? "9+" : n || "";
+    a.setAttribute("aria-label", n ? `Friends, ${n} unread ${n === 1 ? "chat" : "chats"}` : "Friends");
+  }
   let timer = 0;
-  const loop = () => { clearTimeout(timer); beat().finally(() => { timer = setTimeout(loop, BEAT); }); };
+  const loop = () => { clearTimeout(timer); beat().then(inbox).finally(() => { timer = setTimeout(loop, BEAT); }); };
   document.addEventListener("visibilitychange", () => { if (!document.hidden && !gameTab) loop(); });
   /* js/plays.js tells us when a game starts (window.EAG_PLAYING + an "eag-playing" event) */
   function onPlaying(){
@@ -141,13 +163,14 @@
   if (ls.get(ON) || window.EAG_ACCOUNT) { if (window.EAG_PLAYING) onPlaying(); else setTimeout(loop, gameTab ? 4000 : 1500); }
 
   /* ---- the Friends page ---- */
-  const ignored = () => json(IGN, []), names = () => json(NAMES, {});
+  const ignored = () => json(IGN, []), names = () => json(NAMES, {}), blocked = () => json(BLOCK, []);
   async function load(){
     const s = await session(); if (!s) return {signedIn: false};
     const me = await ensure(s);
     const res = await call(s, base() + ":runQuery", "POST", {structuredQuery: {from: [{collectionId: "profiles"}],
       where: {fieldFilter: {field: {fieldPath: "friends"}, op: "ARRAY_CONTAINS", value: str(s.uid)}}, limit: 300}});
-    const them = (res || []).filter(r => r.document).map(r => plain(r.document)), mine = new Set(me.friends || []), ign = new Set(ignored());
+    const bl = new Set(blocked());
+    const them = (res || []).filter(r => r.document).map(r => plain(r.document)).filter(p => !bl.has(p.uid)), mine = new Set(me.friends || []), ign = new Set(ignored());
     const now = Date.now(), status = p => {
       if (p.playing && p.playingAt && now - p.playingAt < FRESH) return {state: "playing", text: "Playing " + p.playing};
       if (p.seen && now - p.seen < FRESH) return {state: "online", text: "Online"};
@@ -157,7 +180,8 @@
       .sort((a, b) => rank(a) - rank(b) || (b.seen || 0) - (a.seen || 0));
     const requests = them.filter(p => !mine.has(p.uid) && !ign.has(p.uid));
     const sent = [...mine].filter(u => !them.some(p => p.uid === u)).map(u => ({uid: u, code: names()[u] || ""}));
-    return {signedIn: true, me, friends, requests, sent, mode: mode()};
+    await inbox();
+    return {signedIn: true, me, friends, requests, sent, mode: mode(), unread: Object.assign({}, unread)};
   }
   const rank = p => p.state === "playing" ? 0 : p.state === "online" ? 1 : 2;
   function ago(ms){
@@ -188,7 +212,22 @@
   }
   function setMode(m){ ls.set(STATUS, m); beat({force: true}); }
 
+  /* block: stop being friends (so neither can chat or see the other's status) and hide them from requests for good */
+  async function block(uid, name){
+    const b = blocked(); if (!b.includes(uid)) b.push(uid); ls.set(BLOCK, JSON.stringify(b));
+    const n = json(BNAMES, {}); n[uid] = String(name || "").slice(0, 40); ls.set(BNAMES, JSON.stringify(n));
+    delete unread[uid]; dot();
+    await setFriend(uid, false);
+  }
+  function unblock(uid){
+    ls.set(BLOCK, JSON.stringify(blocked().filter(u => u !== uid)));
+    const n = json(BNAMES, {}); delete n[uid]; ls.set(BNAMES, JSON.stringify(n));
+  }
+  function seen(uid){ delete unread[uid]; dot(); }
+
   window.EAG_FRIENDS = {load, add, accept: uid => setFriend(uid, true), remove: uid => setFriend(uid, false),
     ignore(uid){ const i = ignored(); if (!i.includes(uid)) i.push(uid); ls.set(IGN, JSON.stringify(i)); },
-    setMode, mode, beat};
+    block, unblock, blocked, blockedNames: () => json(BNAMES, {}), inbox, seen, setMode, mode, beat,
+    /* for js/chat.js and admin.html */
+    api: {session, call, commit, doc, base, plain, val, str, looks}};
 })();

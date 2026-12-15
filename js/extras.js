@@ -21,6 +21,11 @@ window.L_extras = true;
 const L = window.L, {$, $$, esc, slug, list, byId, state, store, build, bName, toast, favs, recent} = L;
 
 const NEWS = [
+  {id: "2026-12-15-chat", title: "Chat with friends", items: [
+    "Chat with your friends on the Friends page. Only people who added each other can chat, and only you two can see it.",
+    "Bad words, links, emails and phone numbers are hidden automatically. A red dot on the Friends button means a new message.",
+    "Someone being mean? Use the ··· button in a chat to report or block them."
+  ]},
   {id: "2026-12-13-26.4", title: "Eaglercraft 26.4", items: [
     "New version: Eaglercraft 26.4, at the top of the Java list on the Versions page. WASM only, so use a recent Chrome, Edge or Firefox.",
     "It starts with your launcher username and Skins page skin, and shares your game settings with the other versions."

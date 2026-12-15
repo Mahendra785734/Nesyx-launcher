@@ -1040,3 +1040,6 @@ html[data-theme="oled"] .gb-quit:hover{background:var(--mint2);color:var(--minti
 .gb-menu button.sure svg{color:#ff8f9a}
 .gb-menu button:disabled{opacity:.6;cursor:default}
 .gb-menu button[hidden]{display:none}
+/* unread chat dot on the Friends button (js/friends.js) */
+.rail .ibtn .rdot{position:absolute;top:4px;right:4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;font:800 11px/18px Outfit,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 3px var(--rail,#120e19);pointer-events:none}
+.rail .ibtn .rdot[hidden]{display:none}

@@ -20,6 +20,8 @@
 - **What's new.** A short changelog pops up once after each update. Add entries at the top of `NEWS` in `js/extras.js`.
 - **Report a problem.** On a client's page, while playing, or from About. Sends an anonymous report (no account) to Firestore `reports`, read in the Firebase console; falls back to a pre-filled GitHub issue.
 - **Cloud world backups.** The Worlds page finds the singleplayer worlds of every client that runs inside the launcher, and backs them up to the player's own Google Drive (a hidden app folder, `drive.appdata`), or to a `.flworld` file. Restore on any device. Needs the Google Drive API turned on and the `drive.appdata` scope on the OAuth consent screen (see `js/worlds-cloud.js`).
+- **Chat with friends.** On the Friends page, friends who added each other can chat (`js/chat.js`). Bad words, links, emails and phone numbers are hidden (`js/chatfilter.js`, `LINKS` turns links back on). Players can report or block from the ··· menu in a chat. Only the two people in a chat can read it (`firestore.rules`), and a red dot on the Friends button shows new messages.
+- **Admin page.** `admin.html` (not in the menu) shows chat reports with the reported chat, problem reports, and lets the owner ban someone from sending chat messages. It only opens for an account with a document `admins/<account ID>` in Firestore, made by hand in the Firebase console; the page shows your account ID.
 - **Your profile.** Set a player name and a profile picture, and pick which version Play Now launches.
 
 ![All versions](screenshots/versions.png)

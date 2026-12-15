@@ -398,7 +398,7 @@ if ($("#instApp")) $("#instApp").addEventListener("click", async () => {
 /* play counter (js/plays.js) */
 if (!window.L_countPlay) { const sc = document.createElement("script"); sc.src = "js/plays.js?v=4"; document.head.appendChild(sc); }
 /* friends and online status (js/friends.js) */
-{ const sc = document.createElement("script"); sc.src = "js/friends.js?v=1"; document.head.appendChild(sc); }
+{ const sc = document.createElement("script"); sc.src = "js/friends.js?v=2"; document.head.appendChild(sc); }
 /* skins (js/skins.js): keeps the skin picked on the Skins page in every client's profile */
 if (!window.FSkins) { const sc = document.createElement("script"); sc.src = "js/skins.js?v=2"; document.head.appendChild(sc); }
 /* game settings (js/gamesettings.js): one set of mouse, video, sound and keybind settings in every client */
