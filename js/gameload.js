@@ -50,6 +50,104 @@
     }
     return n;
   };
+  /* ---------- watching the game start ----------
+     The game page is on this site, so the launcher can listen to what it writes to the console. That gives:
+       - the game's last lines, kept in localStorage "featherapp.gamelog" so "Report a problem" (js/extras.js) can send
+         where the game stopped and its last error, instead of only "stuck loading";
+       - a note over the game when it stops with an error, or goes quiet for a minute before it has started, with a
+         button for the same version's other build (opt.alt, e.g. 1.21.11 JS when WASM won't start) and one to report it.
+     A game "has started" once it logs one of STARTED (every Eaglercraft build logs one of these by the title screen);
+     after that nothing is watched any more, so a quiet game in a menu or a world is never called stuck. */
+  const LOG = "featherapp.gamelog", QUIET_MS = 60000;
+  const STARTED = /Minecraft instance created|Sound engine started|OpenAL initialized|Created: \d+x\d+x\d+ \S*atlas|Game started/i;
+  /* the "press any key to enable sound" screen waits for a click with nothing logged: not stuck, just waiting */
+  const SOUND_GATE = /Initializing audio context/i;
+  /* errors that mean the game can't start (a 404 or a warning while loading isn't one) */
+  const FATAL = /Loader\w*: \[ERROR\]|Crash Report|CompileError|RuntimeError|LinkError|out of memory|Failed to download|is invalid|not supported|Game Crashed/i;
+  const ERR = /\[(?:ERROR|FATAL)\]|\/ERROR\]|\/FATAL\]|Exception|CompileError|RuntimeError|LinkError|out of memory|Failed to download|is invalid|not supported|Game Crashed|crash report/i;
+  /* the client's own step markers (e.g. 1.21.11's "[MC-INIT] phase 3") go to console.error but aren't errors */
+  const NOT_ERR = /^\[(?:MC-INIT|MC-CLINIT-\d+|MAIN)\]|Failed to read \/assets\/minecraft\/lang\/deprecated\.json|Failed to load resource|Permissions policy violation|GL Driver Message|Autofocus/i;
+  const clip = (s, n) => { s = String(s == null ? "" : s).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+  const fmtArg = a => { try { return a instanceof Error ? (a.name + ": " + a.message) : typeof a === "object" ? JSON.stringify(a) : String(a); } catch (e) { return String(a); } };
+
+  function watchGame(frame, wrap, opt) {
+    const rec = {id: opt.id || opt.src.split("?")[0], vid: opt.versionId || "", name: opt.name, sub: opt.sub || "", at: Date.now(), lines: [], err: "", started: false, stalled: false};
+    let lastAt = Date.now(), saveT = 0, tick = 0, note = null, hint = null;
+    const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LOG, JSON.stringify(rec)); } catch (e) {} }, 300); };
+    const drop = el => { if (el) el.remove(); return null; };
+    save();
+    const line = (kind, text) => {
+      text = clip(text, 220);
+      if (!text) return;
+      lastAt = Date.now(); hint = drop(hint);
+      rec.lines.push(text); if (rec.lines.length > 6) rec.lines.shift();
+      if ((kind === "throw" || ERR.test(text)) && !NOT_ERR.test(text)){
+        rec.err = text;
+        if (!rec.started && (kind === "throw" || FATAL.test(text))) show("error");
+      }
+      if (!rec.started && STARTED.test(text)){ rec.started = true; stop(); if (note && note.dataset.kind === "stuck") note = drop(note); }
+      save();
+    };
+    /* hook the game's window each time a new document commits in the frame (the first one is about:blank) */
+    const hook = () => {
+      let w; try { w = frame.contentWindow; if (!w || w.__featherWatch || w.location.href === "about:blank") return; } catch (e) { return; }
+      w.__featherWatch = true;
+      for (const k of ["log", "info", "warn", "error"]) {
+        const orig = w.console[k];
+        w.console[k] = function () { try { line(k, Array.prototype.map.call(arguments, fmtArg).join(" ")); } catch (e) {} return orig.apply(this, arguments); };
+      }
+      w.addEventListener("error", e => line("throw", e.error ? fmtArg(e.error) : e.message));
+      w.addEventListener("unhandledrejection", e => line("throw", "Unhandled: " + fmtArg(e.reason)));
+    };
+    /* the quiet minute counts from when the game page has loaded (the download before it has its own progress bar) */
+    let loaded = false;
+    frame.addEventListener("load", () => { hook(); try { if (frame.contentWindow.location.href !== "about:blank" && !loaded){ loaded = true; lastAt = Date.now(); } } catch (e) {} });
+    const stop = () => { clearInterval(tick); tick = 0; hint = drop(hint); };
+    const start = () => {
+      lastAt = Date.now();
+      tick = setInterval(() => {
+        hook();
+        const last = rec.lines[rec.lines.length - 1] || "", quiet = Date.now() - lastAt;
+        /* waiting on the sound screen: point at it instead of calling it stuck */
+        if (SOUND_GATE.test(last)){
+          if (!hint && quiet > 4000){
+            hint = document.createElement("div"); hint.className = "gwarn hint"; hint.setAttribute("role", "status");
+            hint.innerHTML = "<p>Click the game once to start it. It's waiting for a click to turn the sound on.</p>";
+            wrap.appendChild(hint);
+          }
+          return;
+        }
+        if (loaded && quiet > QUIET_MS){ rec.stalled = true; save(); show("stuck"); }
+      }, 500);
+    };
+    start();
+    function show(kind){
+      if (note) return;
+      stop();
+      note = document.createElement("div");
+      note.className = "gwarn"; note.dataset.kind = kind; note.setAttribute("role", "alert");
+      const head = kind === "error" ? esc(opt.name) + " stopped with an error" : esc(opt.name) + " looks stuck";
+      const body = kind === "error" ? `<code>${esc(clip(rec.err, 160))}</code>` : "Nothing has happened for a minute while it starts. It may still finish, or it may not work on this device.";
+      const alt = opt.alt ? `<a class="btn play sm" href="${esc(opt.alt.href)}">Try the ${esc(opt.alt.label)} build</a>` : "";
+      note.innerHTML = `<strong>${head}</strong><p>${body}</p><div class="gw-acts">${alt}<button class="btn ghost sm" type="button" data-gw="report">Report it</button><button class="btn ghost sm" type="button" data-gw="close">${kind === "error" ? "Close" : "Keep waiting"}</button></div>`;
+      if (!window.L_report) note.querySelector('[data-gw="report"]').hidden = true;
+      note.addEventListener("click", e => {
+        const b = e.target.closest("[data-gw]"); if (!b) return;
+        if (b.dataset.gw === "report" && window.L_report) window.L_report(opt.versionId || "");
+        if (b.dataset.gw === "close"){
+          note = drop(note);
+          /* still starting: keep watching, so a stuck game gets the note again after another quiet minute */
+          if (kind === "stuck" && !rec.started){ rec.stalled = false; save(); start(); }
+        }
+      });
+      wrap.appendChild(note);
+    }
+  }
+  /* the last game's start-up record for "Report a problem": null if it's older than 3 hours */
+  window.L_gameLog = function () {
+    try { const r = JSON.parse(localStorage.getItem(LOG) || "null"); return r && Date.now() - r.at < 3 * 3600e3 ? r : null; } catch (e) { return null; }
+  };
+
   window.L_mountGame = function (wrap, opt) {
     const sizes = window.CLIENT_SIZES || {};
     const total = sizes[opt.src.split("?")[0]] || 0;
@@ -91,6 +189,8 @@
         kept.length = 0;
       } else frame.src = opt.src;
     };
+
+    watchGame(frame, wrap, opt);
 
     /* download the page first so the bar can show real progress; the iframe then reads it from the cache */
     (async () => {
