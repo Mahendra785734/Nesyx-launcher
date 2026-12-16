@@ -95,7 +95,10 @@
   /* Where clients keep their profile on this site. gz: the format a fresh profile is written in. */
   const TARGETS = [
     {ns: "_eaglercraftX", gz: true, label: "EaglercraftX 1.8.8, Eaglercraft 26.x and their clients"},
-    {ns: "_eaglercraft_1.12", gz: true, label: "Eaglercraft 1.12.2 and its clients"}
+    {ns: "_eaglercraft_1.12", gz: true, label: "Eaglercraft 1.12.2 and its clients"},
+    /* 26.4 has its own name so it doesn't read the 1.8.8 clients' settings (it crashed on them). It plays as the
+       name in "<ns>.username" (base64), so the launcher's name is written there and into the profile too. */
+    {ns: "_eaglercraft26", gz: false, user: true, label: "Eaglercraft 26.4"}
   ];
   async function readProfile(ns) {
     const s = localStorage.getItem(ns + ".p");
@@ -121,7 +124,8 @@
     if (i < 0) { list.v.push(entry); i = list.v.length - 1; } else list.v[i] = entry;
     m.set("presetSkin", {t: 3, v: -1});
     m.set("customSkin", {t: 3, v: i});
-    if (username && (!m.get("username") || !m.get("username").v)) m.set("username", {t: 8, v: username});
+    if (username && (t.user || !m.get("username") || !m.get("username").v)) m.set("username", {t: 8, v: username});
+    if (username && t.user) localStorage.setItem(t.ns + ".username", toB64(new TextEncoder().encode(username)));
     let bytes = writeNBT(root);
     if (prof ? prof.gz : t.gz) bytes = await gzip(bytes);
     localStorage.setItem(t.ns + ".p", toB64(bytes));
@@ -149,13 +153,30 @@
   const saved = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } };
   async function fromSrc(src) { return to64(await loadImg(src)); }
   /* (re)writes the saved skin into every profile */
-  async function syncAll(rec) {
+  const launcherName = () => { try { return (localStorage.getItem("eag.name") || "").replace(/[^A-Za-z0-9_]/g, "_").slice(0, 16); } catch (e) { return ""; } };
+  /* only: write just these targets (a client added since the skin was last written) */
+  async function syncAll(rec, only) {
     rec = rec || saved();
     if (!rec) return;
-    const data = rawSkin(await fromSrc(rec.png));
-    let user = ""; try { user = (localStorage.getItem("eag.name") || "").replace(/[^A-Za-z0-9_]/g, "_").slice(0, 16); } catch (e) {}
-    for (const t of TARGETS) { try { await applyTo(t, {data, slim: rec.slim}, user); } catch (e) { console.warn("[skins]", t.ns, e); } }
-    localStorage.setItem(APPLIED, String(rec.at));
+    const data = rawSkin(await fromSrc(rec.png)), user = launcherName();
+    for (const t of only || TARGETS) { try { await applyTo(t, {data, slim: rec.slim}, user); } catch (e) { console.warn("[skins]", t.ns, e); } }
+    if (!only) localStorage.setItem(APPLIED, String(rec.at));
+  }
+  /* clients that play as "<ns>.username" (26.4) follow the launcher's name whenever it changes */
+  async function syncNames() {
+    const user = launcherName();
+    if (!user) return;
+    const b64 = toB64(new TextEncoder().encode(user));
+    for (const t of TARGETS) {
+      if (!t.user || localStorage.getItem(t.ns + ".username") === b64) continue;
+      localStorage.setItem(t.ns + ".username", b64);
+      let prof = null; try { prof = await readProfile(t.ns); } catch (e) {}
+      if (!prof) continue;
+      prof.root.v.set("username", {t: 8, v: user});
+      let bytes = writeNBT(prof.root);
+      if (prof.gz) bytes = await gzip(bytes);
+      localStorage.setItem(t.ns + ".p", toB64(bytes));
+    }
   }
   async function setSkin(canvas, opt) {
     const rec = {png: canvas.toDataURL("image/png"), slim: !!opt.slim, name: opt.name || "", at: Date.now()};
@@ -176,7 +197,9 @@
       const rec = saved(), done = localStorage.getItem(APPLIED);
       if (rec && done !== String(rec.at)) await syncAll(rec);
       else if (!rec && done) await clearSkin();
+      else if (rec) { const missing = TARGETS.filter(t => localStorage.getItem(t.ns + ".p") === null); if (missing.length) await syncAll(rec, missing); }
+      await syncNames();
     } catch (e) { console.warn("[skins]", e); }
   })();
-  window.FSkins = {TARGETS, SKIN_NAME, readNBT, writeNBT, readProfile, to64, rawSkin, fromSrc, setSkin, syncAll, clearSkin, saved, ready};
+  window.FSkins = {TARGETS, SKIN_NAME, readNBT, writeNBT, readProfile, to64, rawSkin, fromSrc, setSkin, syncAll, syncNames, clearSkin, saved, ready};
 })();

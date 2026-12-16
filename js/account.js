@@ -199,9 +199,13 @@ async function start() {
     if (L) L.renderUser();
     emit();
     if (user) {
+      /* offline (or the connection dropped): play on with the settings saved in this browser, and sync once back online */
+      const later = () => addEventListener("online", () => { if (acct.user && acct.user.uid === user.uid) sync(user, fresh).catch(e => console.warn("[account] sync failed", e)); }, {once: true});
+      if (navigator.onLine === false) { later(); return; }
       try { await sync(user, fresh); }
       catch (e) {
         console.warn("[account] sync failed", e);
+        if (navigator.onLine === false || (e instanceof TypeError && !e.code)) { later(); return; }
         result(false, "You're signed in, but your settings couldn't sync: " + (e.code === "permission-denied" ? "the database rules are blocking it." : e.code === "timeout" ? "it took too long. An extension may be blocking it." : (e.code || e.message)));
         showResult(); emit();
       }

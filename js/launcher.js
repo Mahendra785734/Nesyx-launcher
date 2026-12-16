@@ -371,7 +371,7 @@ renderUser(); setBg(state.home.scene); setStatus(state.home, build(state.home));
 document.documentElement.classList.remove("boot");
 $("#railOut").addEventListener("click", () => window.EAG_ACCOUNT && window.EAG_ACCOUNT.signOut());
 /* Google sign-in + settings sync (does nothing until js/account-config.js is filled in) */
-{ const sc = document.createElement("script"); sc.type = "module"; sc.src = "js/account.js?v=15"; document.head.appendChild(sc); }
+{ const sc = document.createElement("script"); sc.type = "module"; sc.src = "js/account.js?v=16"; document.head.appendChild(sc); }
 /* the app: saves the launcher and the games you play so they work offline (sw.js), and the "Install app" button */
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(e => console.warn("[app]", e));
 let installPrompt = null;
@@ -400,7 +400,7 @@ if (!window.L_countPlay) { const sc = document.createElement("script"); sc.src =
 /* friends and online status (js/friends.js) */
 { const sc = document.createElement("script"); sc.src = "js/friends.js?v=2"; document.head.appendChild(sc); }
 /* skins (js/skins.js): keeps the skin picked on the Skins page in every client's profile */
-if (!window.FSkins) { const sc = document.createElement("script"); sc.src = "js/skins.js?v=2"; document.head.appendChild(sc); }
+if (!window.FSkins) { const sc = document.createElement("script"); sc.src = "js/skins.js?v=3"; document.head.appendChild(sc); }
 /* game settings (js/gamesettings.js): one set of mouse, video, sound and keybind settings in every client */
 if (!window.FGame) { const sc = document.createElement("script"); sc.src = "js/gamesettings.js?v=1"; document.head.appendChild(sc); }
 }
