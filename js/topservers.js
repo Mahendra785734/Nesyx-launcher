@@ -17,7 +17,7 @@ const SITE = "https://topeaglerservers.com";
    Each entry turns a URL into the proxied URL. If you host your own proxy, put it first. */
 /* Our own proxy: /api/tes (functions/[[path]].js on Cloudflare, api/tes.js on Vercel). Same-site there, cross-site (with CORS)
    elsewhere. scripts/fetch-servers.mjs runs this file with no location, so check for it first. */
-const OWN = typeof location !== "undefined" && /\.(pages\.dev|workers\.dev|vercel\.app)$/.test(location.hostname) ? "/api/tes" : "https://featherlauncher.pages.dev/api/tes";
+const OWN = typeof location !== "undefined" && /\.(pages\.dev|workers\.dev|vercel\.app)$/.test(location.hostname) ? "/api/tes" : "https://featherlauncher.eaglercraftlaunchers.workers.dev/api/tes";
 const ownURL = u => { const m = u.match(/\/page\/(\d+)/); return OWN + "?page=" + (m ? m[1] : 1); };
 const PROXIES = [
   ownURL,

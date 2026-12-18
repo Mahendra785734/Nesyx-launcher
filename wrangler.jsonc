@@ -6,6 +6,9 @@
   "name": "featherlauncher",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
+  // keep the featherlauncher workers.dev address switched on with every deploy
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",

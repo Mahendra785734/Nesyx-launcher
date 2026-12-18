@@ -10,5 +10,5 @@ export default {
   appId: "1:514294551128:web:35f931fd64bcbe3684b02d",
   measurementId: "G-H6DY4NP4L3",
   /* sites where sign-in runs through the site's own address (needs the redirect URI added in Google Cloud) */
-  sameSiteAuth: ["featherlauncher.pages.dev", "featherlauncher.vercel.app"]
+  sameSiteAuth: ["featherlauncher.eaglercraftlaunchers.workers.dev", "featherlauncher.vercel.app"]
 };

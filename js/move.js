@@ -1,4 +1,4 @@
-/* FeatherLauncher's main address is featherlauncher.pages.dev (Cloudflare Pages). This runs first on every launcher page
+/* FeatherLauncher's main address is featherlauncher.eaglercraftlaunchers.workers.dev (Cloudflare Workers). This runs first on every launcher page
    and only does anything on the old copies: GitHub Pages (eaglercraftlaunchers.github.io/featherlauncher/) and
    Vercel (featherlauncher.vercel.app, paused until Jan 17 2027 for going over its free limits):
    - A new visitor (nothing saved on the old address yet) is sent straight to the same page on the new site, keeping the query and #hash.
@@ -8,7 +8,7 @@
    "Saved anything" means any localStorage key or any IndexedDB database on the old address
    (on github.io the clientextras and versions sites share that address, so their saves count too). */
 (function () {
-  const HOME = "featherlauncher.pages.dev";
+  const HOME = "featherlauncher.eaglercraftlaunchers.workers.dev";
   const OLD = {"eaglercraftlaunchers.github.io": "/featherlauncher/", "featherlauncher.vercel.app": "/"};
   const BASE = OLD[location.hostname];
   if (!BASE || !location.pathname.startsWith(BASE)) return;
