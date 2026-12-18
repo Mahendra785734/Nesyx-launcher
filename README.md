@@ -42,9 +42,10 @@ FeatherLauncher is a fan-made project. It isn't affiliated with Mojang or Micros
 
 ## Hosting
 
-The site runs on **Cloudflare Pages** (featherlauncher.pages.dev), built from `main`:
+The site runs on **Cloudflare**, built from `main`. Either Cloudflare setup works:
 
-- Build command: `node scripts/cf-build.mjs`, build output directory: `dist`.
-- Cloudflare won't take a single file over 25 MiB. The build leaves those game files out and lists them in `dist/_routes.json`, and `functions/[[path]].js` streams them from this repo's GitHub Pages copy, so they still load from the site's own address. A new big client needs nothing extra.
-- `functions/[[path]].js` also handles the Servers list (`/api/tes`), Google sign-in (`/__/auth/`) and Bedrock's network server. `_headers` sets Bedrock's isolation headers.
+- **Workers** (Create application > Import a repository): build command `node scripts/cf-build.mjs`, deploy command `npx wrangler deploy`. Settings are in `wrangler.jsonc`, and `worker/index.js` runs for anything that isn't a file in `dist/`.
+- **Pages**: build command `node scripts/cf-build.mjs`, build output directory `dist`. `functions/[[path]].js` runs for the paths in `dist/_routes.json`.
+- Cloudflare won't take a single file over 25 MiB. The build leaves those game files out and streams them (`worker/handler.js`) from this repo's GitHub Pages copy, so they still load from the site's own address. A new big client needs nothing extra.
+- `worker/handler.js` also handles the Servers list (`/api/tes`), Google sign-in (`/__/auth/`) and Bedrock's network server. `_headers` sets Bedrock's isolation headers.
 - `vercel.json` and `api/` are kept for the old Vercel copy. `js/move.js` sends new visitors on the old addresses to the new one.

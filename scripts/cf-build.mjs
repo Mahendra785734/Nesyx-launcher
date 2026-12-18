@@ -10,8 +10,8 @@ import { join } from "node:path";
 
 const OUT = "dist";
 const LIMIT = 25 * 1024 * 1024;
-/* not part of the website: repo tooling, Vercel-only files, and the Functions source (Cloudflare reads functions/ itself) */
-const SKIP = new Set([".git", ".github", "node_modules", OUT, "functions", "api", "scripts", "vercel.json", ".vercel", "firestore.rules"]);
+/* not part of the website: repo tooling, Vercel-only files, and the server code (Cloudflare reads functions/ and worker/ itself) */
+const SKIP = new Set([".git", ".github", "node_modules", OUT, "functions", "worker", "wrangler.jsonc", "api", "scripts", "vercel.json", ".vercel", "firestore.rules"]);
 /* paths the function always handles (sign-in, the servers list, Bedrock's network server) */
 const ALWAYS = ["/api/*", "/__/*", "/clients/bedrock/__cronus/*", "/clients/bedrock/cronus-music.zip"];
 
