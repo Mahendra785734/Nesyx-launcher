@@ -1,0 +1,5 @@
+# Cloudflare Pages response headers (same as the "headers" part of vercel.json)
+/clients/bedrock/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: cross-origin

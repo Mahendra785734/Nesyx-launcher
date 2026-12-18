@@ -2,7 +2,7 @@
 
 **Every Eaglercraft version in one launcher.** Pick any version, from the newest update back to Indev, and play it straight in your browser. No downloads, no installs. It works on Chromebooks, laptops, computers anything that has a browser.
 
-**Play now:** [featherlauncher.vercel.app](https://featherlauncher.vercel.app) · [eaglercraftlaunchers.github.io/featherlauncher](https://eaglercraftlaunchers.github.io/featherlauncher)
+**Play now:** [featherlauncher.pages.dev](https://featherlauncher.pages.dev) · [eaglercraftlaunchers.github.io/featherlauncher](https://eaglercraftlaunchers.github.io/featherlauncher)
 
 ![FeatherLauncher home page](screenshots/home.png)
 
@@ -39,3 +39,12 @@
 ---
 
 FeatherLauncher is a fan-made project. It isn't affiliated with Mojang or Microsoft.
+
+## Hosting
+
+The site runs on **Cloudflare Pages** (featherlauncher.pages.dev), built from `main`:
+
+- Build command: `node scripts/cf-build.mjs`, build output directory: `dist`.
+- Cloudflare won't take a single file over 25 MiB. The build leaves those game files out and lists them in `dist/_routes.json`, and `functions/[[path]].js` streams them from this repo's GitHub Pages copy, so they still load from the site's own address. A new big client needs nothing extra.
+- `functions/[[path]].js` also handles the Servers list (`/api/tes`), Google sign-in (`/__/auth/`) and Bedrock's network server. `_headers` sets Bedrock's isolation headers.
+- `vercel.json` and `api/` are kept for the old Vercel copy. `js/move.js` sends new visitors on the old addresses to the new one.

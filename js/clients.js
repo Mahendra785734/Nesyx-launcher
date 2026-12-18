@@ -411,12 +411,13 @@ window.VERSIONS = [
    scene:{sky:"#f0b060",sky2:"#1a1006",grass:"#4fa83a",dirt:"#7a4a30",stone:"#6e6a62",leaf:"#2c6d27",sun:"#fff6e0",seed:105},
    builds:[{ver:"1.8.8",label:"WASM",play:"",local:window.VERSIONS2 + "eaglet-1.8.8/index.html",dl:""}]}
 ];
-/* Where an isolated build (one that needs its own tab, like Bedrock) opens. On Vercel, vercel.json forwards the
+/* Where an isolated build (one that needs its own tab, like Bedrock) opens. On Cloudflare (functions/[[path]].js) and
+   Vercel (vercel.json), the site forwards the
    game's network calls (__cronus/) to the build's server, so the page needs nothing more. Anywhere else (GitHub
    Pages) the page is told to send them straight to that server instead. */
 window.L_isoHref = function (b) {
   let u = b.local;
-  if (b.net && !/\.vercel\.app$/.test(location.hostname))
+  if (b.net && !/\.(pages\.dev|vercel\.app)$/.test(location.hostname))
     u += "?proxy=" + encodeURIComponent(b.net) + "&music=" + encodeURIComponent(b.net + "cronus-music.zip");
   return u;
 };

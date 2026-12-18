@@ -40,8 +40,8 @@ else start().catch(e => {
 
 async function start() {
   const [{initializeApp}, A] = await Promise.all(["app", "auth"].map(m => import(SDK + "firebase-" + m + ".js")));
-  /* On sites listed in sameSiteAuth (Vercel), Google sign-in goes through this site's own /__/auth/
-     (vercel.json passes it on to Firebase), so it still works when the browser blocks third-party cookies. */
+  /* On sites listed in sameSiteAuth (Cloudflare, Vercel), Google sign-in goes through this site's own /__/auth/
+     (functions/[[path]].js or vercel.json passes it on to Firebase), so it still works when the browser blocks third-party cookies. */
   const conf = Object.assign({}, cfg);
   if ((cfg.sameSiteAuth || []).includes(location.hostname)) conf.authDomain = location.host;
   const app = initializeApp(conf), auth = A.getAuth(app);

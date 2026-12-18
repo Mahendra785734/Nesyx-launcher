@@ -15,8 +15,9 @@
 const SITE = "https://topeaglerservers.com";
 /* Free public proxies. They can be slow, rate limited or go offline; add or reorder freely.
    Each entry turns a URL into the proxied URL. If you host your own proxy, put it first. */
-/* Our own proxy: api/tes.js, a Vercel function in this repo. Same-site on Vercel, cross-site (with CORS) elsewhere. */
-const OWN = /vercel\.app$/.test(location.hostname) ? "/api/tes" : "https://featherlauncher.vercel.app/api/tes";
+/* Our own proxy: /api/tes (functions/[[path]].js on Cloudflare, api/tes.js on Vercel). Same-site there, cross-site (with CORS)
+   elsewhere. scripts/fetch-servers.mjs runs this file with no location, so check for it first. */
+const OWN = typeof location !== "undefined" && /\.(pages\.dev|vercel\.app)$/.test(location.hostname) ? "/api/tes" : "https://featherlauncher.pages.dev/api/tes";
 const ownURL = u => { const m = u.match(/\/page\/(\d+)/); return OWN + "?page=" + (m ? m[1] : 1); };
 const PROXIES = [
   ownURL,
