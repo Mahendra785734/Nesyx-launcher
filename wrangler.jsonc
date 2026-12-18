@@ -1,0 +1,15 @@
+// Cloudflare Workers settings, for the "Create application > Import a repository" setup.
+// Build command: node scripts/cf-build.mjs   Deploy command: npx wrangler deploy
+// (The older Cloudflare Pages setup ignores this file and uses functions/ and dist/_routes.json instead.)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "featherlauncher",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "observability": { "enabled": true }
+}

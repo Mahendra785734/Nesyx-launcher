@@ -417,7 +417,7 @@ window.VERSIONS = [
    Pages) the page is told to send them straight to that server instead. */
 window.L_isoHref = function (b) {
   let u = b.local;
-  if (b.net && !/\.(pages\.dev|vercel\.app)$/.test(location.hostname))
+  if (b.net && !/\.(pages\.dev|workers\.dev|vercel\.app)$/.test(location.hostname))
     u += "?proxy=" + encodeURIComponent(b.net) + "&music=" + encodeURIComponent(b.net + "cronus-music.zip");
   return u;
 };
