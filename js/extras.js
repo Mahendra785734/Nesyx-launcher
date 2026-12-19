@@ -21,6 +21,11 @@ window.L_extras = true;
 const L = window.L, {$, $$, esc, slug, list, byId, state, store, build, bName, toast, favs, recent} = L;
 
 const NEWS = [
+  {id: "2026-12-19-aero", title: "Modpacks and Aero 1.21.1", items: [
+    "Official Modpacks is now called Modpacks, with two parts: Official modpacks and Unofficial modpacks.",
+    "New unofficial modpack: Aero 1.21.1, Minecraft 1.21.1 with Create Aeronautics airships, Big Cannons and 15 more Create mods.",
+    "Aero plays as the username and skin you picked on the Skins page. It's big (105 MB), so use a recent Chrome, Edge or Firefox on a computer."
+  ]},
   {id: "2026-12-15-chat", title: "Chat with friends", items: [
     "Chat with your friends on the Friends page. Only people who added each other can chat, and only you two can see it.",
     "Bad words, links, emails and phone numbers are hidden automatically. A red dot on the Friends button means a new message.",

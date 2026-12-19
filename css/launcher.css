@@ -774,6 +774,9 @@ html[data-theme="oled"] .gwarn{background:#000000f2}
 .gcards .vfam::before{content:"";width:18px;height:2px;background:#6fcf48;border-radius:2px}
 .gcards .vfam:first-child{margin-top:0}
 .gcards .vfam small{font-size:12px;font-weight:500;color:#a9a2b8;letter-spacing:0}
+.gcards .vsec{grid-column:1/-1;margin:-2px 0 2px;color:#cfc8dc;font-size:13.5px;line-height:1.45}
+.gcards .vsec .credit{color:#a9a2b8}
+.gcards .vsec .credit a{color:inherit;text-decoration:underline}
 html[data-theme="oled"] .gload{background:#000}
 html[data-theme="oled"] .gl-logo{background:radial-gradient(circle,#74e3a433,transparent 70%)}
 html[data-theme="oled"] .gl-bar{background:#161616}

@@ -27,7 +27,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17121f">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-<link rel="stylesheet" href="css/launcher.css?v=55">
+<link rel="stylesheet" href="css/launcher.css?v=56">
 <script>document.documentElement.classList.add("boot");setTimeout(function(){document.documentElement.classList.remove("boot")},2500);try{var n=navigator,pf=localStorage.getItem("featherapp.perf")||"auto";if(pf==="on"||pf==="auto"&&(localStorage.getItem("featherapp.slow")==="1"||n.deviceMemory&&n.deviceMemory<=4||n.hardwareConcurrency&&n.hardwareConcurrency<=2||n.connection&&n.connection.saveData))document.documentElement.classList.add("lite")}catch(e){}try{if(localStorage.getItem("eag.theme")==="oled")document.documentElement.setAttribute("data-theme","oled");var b=localStorage.getItem("eag.bg");if(b&&b!=="classic")document.documentElement.setAttribute("data-bg",b)}catch(e){}</script>
 </head>
 <body data-page="versions" data-bg="images/home-bg.png">
@@ -76,7 +76,7 @@
       <div class="panels">
         <div class="panel"><h3>Eaglercraft Java versions</h3><p>Eaglercraft 26.3, 26.2, Eaglercraft 1.21.11, EaglercraftX 1.20.6, 1.19.4, 1.16.5, 1.15.2, 1.14.4, 1.13.2, Eaglercraft 1.12.2, EaglercraftX 1.8.8, Eaglercraft 1.5.2, Beta 1.7.3, Beta 1.3, Alpha 1.2.6 and Indev. More on the <a href="installations.html">Installations page</a>: 26.1.2, 1.9.4, 1.7.10, 1.6.4, 1.4.7, 1.3.2, 1.2.5, 1.2.3, 1.1, 1.0, Beta 1.9, 1.8.1, 1.6.4, 1.1 and 1.0.2, Alpha 1.0, Classic and Pre-Classic.</p></div>
         <div class="panel"><h3>Eaglercraft clients</h3><p>PvP and modded clients: Dylan Client, Chromium Client, Resent Client, Astra Client, Shadow Client, EaglerForge, Tuff Client, Reflex Client, Pixel Client, EB Client and Modern Client. Hylex clients: Enhanced Client, Modpack Version 1 and Halloween FestiveCraft. Unofficial ports of OneClient, Lunar and Dawn for 26.2.</p></div>
-        <div class="panel"><h3>Bedrock and modpacks</h3><p>Eaglercraft Bedrock, plus the official Eagler Modpacks: Ultimate, Explore, Tech, Magic, Sky Factory, Lite and Vanilla+.</p></div>
+        <div class="panel"><h3>Bedrock and modpacks</h3><p>Eaglercraft Bedrock, plus the official Eagler Modpacks: Ultimate, Explore, Tech, Magic, Sky Factory, Lite and Vanilla+. Unofficial modpacks too, like Aero 1.21.1 with Create Aeronautics.</p></div>
       </div>
       <p class="madeby">Made by <a href="https://eaglercraftlaunchers.github.io" target="_blank" rel="noopener">Imm0rtalP0tat0</a></p>
     </section>
@@ -158,6 +158,14 @@ function renderCards(){
   const vs = sorted(), ed = EDS.find(x => x.id === $("#ed").value);
   let html;
   if (!vs.length) html = emptyNote();
+  else if (ed && ed.sections){
+    /* lists with sections (the Modpacks list: Official and Unofficial) get a heading and a line about each */
+    const secOf = v => ed.sections.some(x => x.id === v.section) ? v.section : ed.sections[0].id;
+    html = ed.sections.map(x => { const its = vs.filter(v => secOf(v) === x.id); return !its.length ? "" :
+      `<h2 class="vfam"><span>${esc(x.title)}</span><small>${its.length} modpack${its.length === 1 ? "" : "s"}</small></h2>` +
+      (x.intro ? `<p class="vsec">${esc(x.intro)}${x.credit || x.site ? ` <span class="credit">${creditHTML(x)}</span>` : ""}</p>` : "") +
+      its.map(v => card(v)).join(""); }).join("");
+  }
   else if (!(ed && ed.byVersion)) html = vs.map(v => card(v)).join("");
   else {
     const groups = new Map();
@@ -195,7 +203,8 @@ function renderPanel(fade){
   $("#rtSeg").innerHTML = one ? '<button type="button" role="radio" aria-checked="true" disabled>Standard</button>'
     : bs.map(x => `<button type="button" role="radio" data-rt="${esc(x.label)}" aria-checked="${x === b}">${x.label === "WASM" ? "WebAssembly" : "JavaScript"}<small>${x.label === "WASM" ? "fastest" : "works everywhere"}</small></button>`).join("");
   $$("#modeSeg [data-mode]").forEach(x => x.setAttribute("aria-checked", x.dataset.mode === state.mode));
-  $("#dKick").textContent = ED_NAME[v.edition || "java"] + (["java", "bedrock"].includes(v.edition || "java") ? " edition" : " client");
+  const edSecs = (EDS.find(x => x.id === (v.edition || "java")) || {}).sections, sec = edSecs && (edSecs.find(x => x.id === v.section) || edSecs[0]);
+  $("#dKick").textContent = sec ? sec.title.replace(/s$/, "") : ED_NAME[v.edition || "java"] + (["java", "bedrock"].includes(v.edition || "java") ? " edition" : " client");
   $("#fEd").textContent = ED_NAME[v.edition || "java"];
   $("#fBuilds").textContent = v.builds.length;
   $("#fOff").textContent = L_offline.can(b) ? "Download" : "Online only";
@@ -245,7 +254,7 @@ document.addEventListener("click", e => {
 });
 /* an installation added or removed (here, or synced from the account): redraw, and move off a removed one */
 document.addEventListener("eag-installs", () => { if (!shown(sel)){ sel = sorted()[0] || [state.home, list[0]].find(shown); store.set("eag.sel", sel.id); } renderCards(); renderPanel(true); });
-/* versions.html?ed=official opens that list (modpacks.html links here) */
+/* versions.html?ed=official opens the Modpacks list (modpacks.html links here) */
 const edq = new URLSearchParams(location.search).get("ed"), ev = edq || store.get("eag.edition"); if (ED_NAME[ev]) $("#ed").value = ev;
 if (ED_NAME[edq] && (sel.edition || "java") !== edq){ const first = sorted()[0]; if (first) sel = first; }
 const sv = store.get("eag.sort"); if (sv && sv !== "az") $("#sort").value = sv;
