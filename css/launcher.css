@@ -925,6 +925,9 @@ html.lite .app{box-shadow:none}
 /* while a game is running in the launcher (play.html): the background fades out and nothing behind the game moves,
    so the graphics chip only has to draw the game */
 html.gaming .bg{opacity:0;transition:opacity .6s}
+/* the page's own fade-in is dropped, not paused: if the game loaded before it ran (a saved game loads in under a second,
+   while html.boot still holds the fade back), pausing it froze the whole play page at opacity 0 and the game never showed */
+html.gaming .main>section,html.gaming .main>footer{animation:none!important}
 html.gaming *,html.gaming *::before,html.gaming *::after{animation-play-state:paused!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 
 /* "About FeatherLauncher" on Home and the plain-text version list under the Versions page (readable by search engines) */
