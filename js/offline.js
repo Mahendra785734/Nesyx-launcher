@@ -1,7 +1,7 @@
 /* "Download offline" for hosted clients. A single-file client downloads its page as-is; a client made of
    several files (see CLIENT_FILES in js/client-sizes.js) is zipped up in the browser, so nothing is stored twice.
    A client whose assets are split into parts ({epw:[...]}) is joined back into its original single HTML file,
-   a page stored in pieces ({parts:[...]}) is joined back together, and {zip:[...]} bundles files and such pages.
+   a page stored in pieces ({parts:[...]}, gzipped first when gz:true) is joined back together, and {zip:[...]} bundles files and such pages.
    L_offline.can(b) -> true if the build can be downloaded; L_offline.get(v, b, onProgress) starts the download. */
 (function () {
   const files = () => window.CLIENT_FILES || {};
@@ -46,7 +46,7 @@
       if (list && (list.parts || list.zip)){
         /* a page stored in pieces ({parts}) is joined back into one HTML file; {zip} bundles such pages with other files */
         const dir = b.local.replace(/[^/]*$/, "");
-        const entries = list.zip || [{name: decodeURIComponent(b.local.split("/").pop()), parts: list.parts}];
+        const entries = list.zip || [{name: decodeURIComponent(b.local.split("/").pop()), parts: list.parts, gz: list.gz}];
         const total = entries.reduce((n, e) => n + (e.parts ? e.parts.length : 1), 0);
         let done = 0;
         const fetchBlob = async f => { if (onProgress) onProgress(done++, total); const r = await fetch(dir + encodeURIComponent(f)); if (!r.ok) throw new Error(f + ": HTTP " + r.status); return r.blob(); };
@@ -55,6 +55,8 @@
           if (typeof e === "string"){ out.push({name: e, blob: await fetchBlob(e)}); continue; }
           const bl = [];
           for (const p of e.parts) bl.push(await fetchBlob(p));
+          /* a page stored gzipped ({gz: true}, e.g. Aero 1.21.1) is unpacked back into the original page */
+          if (e.gz){ out.push({name: e.name, blob: await new Response(new Blob(bl).stream().pipeThrough(new DecompressionStream("gzip")), {headers: {"Content-Type": "text/html"}}).blob()}); continue; }
           /* part 0 holds the top of <head> with a <base> placeholder that only the hosted copy needs */
           bl[0] = (await bl[0].text()).replace(/\n?<base href="" data-feather-base>/, "");
           out.push({name: e.name, blob: new Blob(bl, {type: "text/html"})});

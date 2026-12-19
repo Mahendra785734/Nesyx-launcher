@@ -6,6 +6,7 @@
    group    "vanilla" now; later clients can use e.g. "pvp" or "modded"
    edition  which list it shows in, picked from the dropdown next to the search bar on the
             Versions page: "java" (the default when left out), "bedrock", "modded", "hylex", "ported" or "official" (see EDITIONS below)
+   section  for a list with sections (the Modpacks list, edition "official"): which heading it goes under, e.g. "unofficial"
    banner   optional wide picture for the side panel on the Versions page (16:9); without one, image is cropped to fit
    image    card picture (portrait, about 3:4). Swap the file in images/ or point this at your own .png/.jpg/.svg
    pop      popularity rank for the "Popular" sort (1 = most popular)
@@ -36,7 +37,12 @@ window.EDITIONS = [
   {id:"modded", name:"Modded", byVersion:true},
   {id:"hylex", name:"Hylex", byVersion:true, intro:"Clients built with Minecraft mods ported to Eaglercraft, by the Hylex team. More are on the way.", credit:"Hylex Clients", site:"https://st4rf1re.space/"},
   {id:"ported", name:"Ported Clients", heading:"Ported Minecraft clients", intro:"Minecraft clients ported to run in your browser. Each one is made by its own team and hosted here with their permission."},
-  {id:"official", name:"Official Modpacks", heading:"Eaglercraft Official Modpacks", intro:"The official Eagler Modpacks for Minecraft 1.6.4 with Forge, by lax1dude. Each pack comes in WASM (faster) and JS (works in more browsers). Switch between them on the info card.", credit:"lax1dude", site:"https://eaglercraft.com/"}
+  /* sections: the list is split under these headings, in this order; a client picks one with section (the first when left out) */
+  {id:"official", name:"Modpacks", heading:"Modpacks", intro:"Whole modpacks that run in your browser. Official ones come from the Eaglercraft team, unofficial ones are made by the community.",
+   sections:[
+     {id:"official", title:"Official modpacks", intro:"The official Eagler Modpacks for Minecraft 1.6.4 with Forge, by lax1dude. Each pack comes in WASM (faster) and JS (works in more browsers). Switch between them on the info card.", credit:"lax1dude", site:"https://eaglercraft.com/"},
+     {id:"unofficial", title:"Unofficial modpacks", intro:"Modpacks made by the community, with mods ported from Minecraft Java."}
+   ]}
 ];
 /* Official Eagler Modpacks: played straight from the copies in the Beacon Launcher repo on GitHub, pinned to one
    commit so they can't change under us. GitHub serves them as plain text, so js/gameload.js (and sw.js, once the
@@ -253,6 +259,14 @@ window.VERSIONS = [
    desc:"A spooky Halloween Eaglercraft 1.8.8 client.", credit:"Hylex Clients", site:"https://st4rf1re.space/",
    scene:{sky:"#ff8a3a",sky2:"#2a0f20",grass:"#5a7a2a",dirt:"#5a3020",stone:"#5a5058",leaf:"#3a4a1a",sun:"#ffd36b",seed:31},
    builds:[{ver:"1.8.8",label:"WASM",play:"",local:"https://eaglercraftlaunchers.github.io/featherlauncher-clientextras/festivecraft-1.8.8-wasm/index.html",dl:""}]},
+  /* ---------- Unofficial modpacks (edition "official", section "unofficial") ---------- */
+  /* Aero 1.21.1: Minecraft 1.21.1 + NeoForge with Create Aeronautics and other Create mods, compiled to WASM (IdeunClient).
+     On the versions2 site, gzipped in parts (featherlauncher-versions2/aero-1.21.1, scripts/split-big-client-gz.py).
+     Plays as the launcher's username and skin (scripts/add-profile-sync-aero.py). */
+  {id:"aero-modpack", image:"images/aero-modpack.webp", banner:"images/aero-modpack-banner.webp", pop:8, title:"Aero 1.21.1", name:"Aero 1.21.1 Modpack", group:"modded", edition:"official", section:"unofficial", tag:"New",
+   desc:"Minecraft 1.21.1 with NeoForge and 17 Create mods built in: Create, Create Aeronautics airships, Big Cannons, Propulsion, Offroad and more. Turn mods on or off from the Mods button. WASM only and big (105 MB), so use a recent Chrome, Edge or Firefox on a computer.",
+   scene:{sky:"#4da3ff",sky2:"#0d2038",grass:"#5aa84a",dirt:"#7a4a30",stone:"#767a8a",leaf:"#2d6d34",sun:"#d8efff",seed:131},
+   builds:[{ver:"1.21.1",label:"WASM",play:"",local:window.VERSIONS2 + "aero-1.21.1/index.html",dl:""}]},
   /* ---------- Eaglercraft Official Modpacks (edition "official"): the Eagler Modpacks for 1.6.4 by lax1dude.
      Their files come from window.MODPACKS (see EDITIONS above). ---------- */
   {id:"modpack-ultimate", image:"images/modpack-ultimate.webp", banner:"images/modpack-ultimate-banner.webp", pop:1, title:"Ultimate", name:"Ultimate Modpack", group:"modded", edition:"official",
