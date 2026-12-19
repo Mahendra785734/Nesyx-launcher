@@ -116,7 +116,7 @@ service cloud.firestore {
         && request.resource.data.v is string && request.resource.data.v.size() <= 40
         && request.resource.data.b is string && request.resource.data.b.size() <= 40
         && request.resource.data.kind is string && request.resource.data.kind.size() <= 60
-        && request.resource.data.text is string && request.resource.data.text.size() <= 1200
+        && request.resource.data.text is string && request.resource.data.text.size() >= 15 && request.resource.data.text.size() <= 1200
         && request.resource.data.info is string && request.resource.data.info.size() <= 600
         && request.resource.data.t == request.time;
     }

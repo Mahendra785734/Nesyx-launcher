@@ -136,6 +136,11 @@
 .rkinds button[aria-checked="true"]{background:#4c8b2b33;border-color:#6fbf4a;color:#fff}
 .xfield textarea{resize:vertical;min-height:84px;padding:12px 14px;border-radius:14px;border:1px solid #ffffff1f;background:#0f0c15;color:var(--ink);font:inherit;font-size:15px;outline:0}
 .xfield textarea:focus{border-color:#6fbf4a}
+.xfield textarea[aria-invalid="true"]{border-color:#ff8a8a}
+.rhint{color:var(--mute);font-size:13px;line-height:1.4;min-height:1.4em}
+.rhint.bad{color:#ffb4b4}
+.rwarn{color:#ffd58a;font-size:13px;line-height:1.4}
+html[data-theme="oled"] .rwarn{color:#ffd58a}
 .rinfo,.rnote{margin:0;color:var(--mute);font-size:13px;line-height:1.45}
 .rnote{margin-top:-4px}
 
