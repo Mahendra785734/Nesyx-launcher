@@ -1,5 +1,5 @@
 /* extras.css (stars, search, What's new) loads with this file, so a new page can show on its very first frame */
-@import url(extras.css?v=3);
+@import url(extras.css?v=4);
 /* fonts are served from this site and preloaded on every page, so Home's pixel headings never swap fonts mid-transition */
 @font-face{font-family:Outfit;font-style:normal;font-weight:100 900;font-display:block;src:url(../fonts/outfit-latin.woff2) format("woff2")}
 @font-face{font-family:Silkscreen;font-style:normal;font-weight:400;font-display:block;src:url(../fonts/silkscreen-400.woff2) format("woff2")}

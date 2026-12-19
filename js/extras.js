@@ -119,11 +119,11 @@ document.body.insertAdjacentHTML("beforeend", `
     <div class="xacts"><button class="sjoin" type="button" data-xclose>Got it</button></div>
   </dialog>
   <dialog class="xdlg rep" id="rep" aria-labelledby="repT">
-    <form method="dialog" id="repForm">
+    <form method="dialog" id="repForm" novalidate>
       <div class="xhead"><span class="xkick">Report a problem</span><h2 id="repT">What's not working?</h2><button class="xclose" type="button" data-xclose aria-label="Close">×</button></div>
       <label class="xfield"><span>Client or version</span><div class="dselect"><select id="repV"></select></div></label>
       <div class="xfield"><span id="repKl">What happened?</span><div class="rkinds" role="radiogroup" aria-labelledby="repKl" id="repK"></div></div>
-      <label class="xfield"><span>Anything else? <em>(optional)</em></span><textarea id="repD" rows="3" maxlength="1200" placeholder="What did you do, and what did you see? Error messages help a lot."></textarea></label>
+      <label class="xfield"><span>Tell us what happened</span><textarea id="repD" rows="3" maxlength="1200" required aria-describedby="repDw repDh" placeholder="What were you doing, and what did you see? Error messages help a lot."></textarea><small class="rwarn" id="repDw">Please be specific and explain your problem properly, or we will not take action on it.</small><small class="rhint" id="repDh" aria-live="polite"></small></label>
       <p class="rinfo" id="repInfo"></p>
       <div class="xacts"><button class="sdet" type="button" id="repCopy">Copy report</button><button class="sjoin" type="submit" id="repSend">Send report</button></div>
       <p class="rnote" id="repNote">No account needed. Reports go straight to the FeatherLauncher team.</p>
@@ -282,13 +282,23 @@ function device(){
   const os = /CrOS/.test(ua) ? "ChromeOS" : /Android/.test(ua) ? "Android" : /iPhone|iPad|iPod/.test(ua) ? "iOS" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "Unknown OS";
   return {br, os, mem: navigator.deviceMemory ? navigator.deviceMemory + " GB" : "", cores: navigator.hardwareConcurrency || "", wasm: typeof WebAssembly === "object"};
 }
+/* a written description is required: picking a category alone isn't enough to find the problem */
+const MIN_D = 15;
+function dHint(show){
+  const n = $("#repD").value.trim().length, ok = n >= MIN_D, h = $("#repDh");
+  h.textContent = ok ? "" : n ? `A little more, please (${MIN_D - n} more character${MIN_D - n === 1 ? "" : "s"})` : `Describe the problem in your own words (at least ${MIN_D} characters)`;
+  h.classList.toggle("bad", !ok && show); $("#repD").setAttribute("aria-invalid", !ok && show);
+  return ok;
+}
+function needDesc(){ if (dHint(true)) return false; $("#repD").focus(); toast("Please tell us what happened first"); return true; }
+$("#repD").addEventListener("input", () => dHint($("#repDh").classList.contains("bad")));
 function report(){
   const v = byId($("#repV").value), b = v && build(v), d = device();
   const kind = ($("#repK [aria-checked=true]") || {}).textContent || KINDS[0];
   const what = v ? v.name + (b && bName(b) ? " (" + bName(b) + ")" : "") : "The launcher";
   const lines = [
     `**What's broken:** ${what}`, `**What happened:** ${kind}`, "",
-    ($("#repD").value.trim() || "_No details given._"), "",
+    $("#repD").value.trim(), "",
     "---", `- Browser: ${d.br} on ${d.os}${d.mem ? `, ${d.mem} memory` : ""}${d.cores ? `, ${d.cores} cores` : ""}`,
     `- WebAssembly: ${d.wasm ? "yes" : "no"} · Opens in: ${state.mode === "page" ? "this window" : "new tab"} · Performance mode: ${L.isLite() ? "on" : "off"}${L.APP ? " · Installed app" : ""}`,
     `- Site: ${location.host || "local file"} · Page: ${page || "?"}`];
@@ -309,7 +319,7 @@ function openReport(id){
   const v = byId(id === undefined || id === null ? state.last : id);
   $("#repV").value = v ? v.id : "";
   $$("#repK [data-k]").forEach((x, i) => x.setAttribute("aria-checked", i === 0));
-  $("#repD").value = ""; refreshInfo(); failed(false); open(rep);
+  $("#repD").value = ""; dHint(false); refreshInfo(); failed(false); open(rep);
 }
 window.L_report = openReport;
 document.addEventListener("click", e => { const t = e.target.closest("[data-report]"); if (t){ e.preventDefault(); openReport(t.dataset.report); } });
@@ -339,6 +349,7 @@ function failed(on){
 }
 $("#repForm").addEventListener("submit", async e => {
   e.preventDefault();
+  if (needDesc()) return;
   const r = report(), btn = $("#repSend");
   if (btn.dataset.gh){ window.open(githubUrl(r), "_blank", "noopener"); close(rep); toast("Thanks! Press Submit on GitHub to send it"); return; }
   /* one report a minute from this browser */
@@ -350,6 +361,7 @@ $("#repForm").addEventListener("submit", async e => {
   finally { btn.disabled = false; if (!btn.dataset.gh) btn.textContent = "Send report"; }
 });
 $("#repCopy").addEventListener("click", () => {
+  if (needDesc()) return;
   const r = report(), t = r.title + "\n\n" + r.body;
   Promise.resolve().then(() => navigator.clipboard.writeText(t)).then(() => toast("Report copied"), () => toast("Couldn't copy. Select the text and copy it yourself"));
 });
