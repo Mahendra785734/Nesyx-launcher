@@ -53,25 +53,48 @@
   /* ---------- watching the game start ----------
      The game page is on this site, so the launcher can listen to what it writes to the console. That gives:
        - the game's last lines, kept in localStorage "featherapp.gamelog" so "Report a problem" (js/extras.js) can send
-         where the game stopped and its last error, instead of only "stuck loading";
+         where the game stopped and its errors (the first one, which is usually the cause, and the last one);
        - a note over the game when it stops with an error, or goes quiet for a minute before it has started, with a
          button for the same version's other build (opt.alt, e.g. 1.21.11 JS when WASM won't start) and one to report it.
-     A game "has started" once it logs one of STARTED (every Eaglercraft build logs one of these by the title screen);
-     after that nothing is watched any more, so a quiet game in a menu or a world is never called stuck. */
-  const LOG = "featherapp.gamelog", QUIET_MS = 60000;
-  const STARTED = /Minecraft instance created|Sound engine started|OpenAL initialized|Created: \d+x\d+x\d+ \S*atlas|Game started/i;
+     A game "has started" once it logs one of STARTED. Not every client logs one, so a game also counts as being
+     played once the person has clicked or pressed a key in it: a quiet game someone is using is never called stuck.
+     Before that, a quiet game first gets a small "click it once" hint, because many clients wait on a
+     "press any key to enable sound" screen without logging anything. A crash (CRASH) gets the note even after start. */
+  const LOG = "featherapp.gamelog", QUIET_MS = 60000, HINT_MS = 8000;
+  /* 1.12.2+ say "Created: 1024x512x0 ...atlas", 1.8.8 and its clients "Created: 512x512 textures-atlas",
+     the Beta/Indev/1.5.2 ports "-------- starting minecraft --------" */
+  const STARTED = /Minecraft instance created|Sound engine started|OpenAL initialized|Created: \d+x\d+(?:x\d+)? \S*atlas|Game started|-{4,} ?starting minecraft ?-{4,}/i;
   /* the "press any key to enable sound" screen waits for a click with nothing logged: not stuck, just waiting */
-  const SOUND_GATE = /Initializing audio context/i;
+  /* 1.8.8 and 1.12.2 clients log "Initializing sound engine..." and then show that screen inside the launcher */
+  const SOUND_GATE = /Initializing audio context|Initializing sound engine/i;
   /* errors that mean the game can't start (a 404 or a warning while loading isn't one) */
-  const FATAL = /Loader\w*: \[ERROR\]|Crash Report|CompileError|RuntimeError|LinkError|out of memory|Failed to download|is invalid|not supported|Game Crashed/i;
-  const ERR = /\[(?:ERROR|FATAL)\]|\/ERROR\]|\/FATAL\]|Exception|CompileError|RuntimeError|LinkError|out of memory|Failed to download|is invalid|not supported|Game Crashed|crash report/i;
-  /* the client's own step markers (e.g. 1.21.11's "[MC-INIT] phase 3") go to console.error but aren't errors */
-  const NOT_ERR = /^\[(?:MC-INIT|MC-CLINIT-\d+|MAIN)\]|Failed to read \/assets\/minecraft\/lang\/deprecated\.json|Failed to load resource|Permissions policy violation|GL Driver Message|Autofocus/i;
+  const FATAL = /Loader\w*: \[ERROR\]|Crash Report|CompileError|RuntimeError|LinkError|out of memory|Failed to download|is invalid|not supported|Game Crashed|main thread has exited/i;
+  /* errors that end a game that was already running */
+  const CRASH = /main thread has exited|Game Crashed|---- Minecraft Crash Report|ReportedException|out of memory/i;
+  const ERR = /\[(?:ERROR|FATAL)\]|\/ERROR\]|\/FATAL\]|Exception|CompileError|RuntimeError|LinkError|out of memory|Failed to download|is invalid|not supported|Game Crashed|crash report|main thread has exited/i;
+  /* a line the game itself marks INFO or WARN is never an error, whatever words are in it
+     (e.g. "[main/INFO][UpdateService]: Update service is not supported on this client", logged by every 1.8.8 client) */
+  const INFO = /\[(?:[^\]\/]*\/)?(?:INFO|WARN|DEBUG)\]/;
+  /* the client's own step markers (e.g. 1.21.11's "[MC-INIT] phase 3") go to console.error but aren't errors,
+     and some ERROR lines are only a report about the device ("32-bit HDR linear filter support: false") */
+  const NOT_ERR = /^\[(?:MC-INIT|MC-CLINIT-\d+|MAIN)\]|Failed to read \/assets\/minecraft\/lang\/deprecated\.json|Failed to load resource|Permissions policy violation|GL Driver Message|Autofocus|support: (?:true|false)$|Error saving option/i;
+  const isErr = (kind, text) => !NOT_ERR.test(text) && (kind === "throw" || kind === "reject" || (!INFO.test(text) && ERR.test(text)));
   const clip = (s, n) => { s = String(s == null ? "" : s).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
-  const fmtArg = a => { try { return a instanceof Error ? (a.name + ": " + a.message) : typeof a === "object" ? JSON.stringify(a) : String(a); } catch (e) { return String(a); } };
+  const fmtArg = a => {
+    try {
+      if (a instanceof Error || (a && typeof a === "object" && typeof a.message === "string" && a.message)) return (a.name || "Error") + ": " + a.message;
+      if (a && typeof a === "object") {
+        const j = JSON.stringify(a);
+        /* an object with nothing to show (e.g. a rejected promise's {}): say what it is instead of "{}" */
+        if (!j || j === "{}") { const t = Object.prototype.toString.call(a).slice(8, -1); return t === "Object" ? (a.constructor && a.constructor.name || "Object") + " (no details)" : t; }
+        return j;
+      }
+      return a === undefined ? "undefined" : String(a);
+    } catch (e) { return String(a); }
+  };
 
   function watchGame(frame, wrap, opt) {
-    const rec = {id: opt.id || opt.src.split("?")[0], vid: opt.versionId || "", name: opt.name, sub: opt.sub || "", at: Date.now(), lines: [], err: "", started: false, stalled: false};
+    const rec = {id: opt.id || opt.src.split("?")[0], vid: opt.versionId || "", name: opt.name, sub: opt.sub || "", at: Date.now(), lines: [], err: "", err1: "", started: false, played: false, stalled: false, crashed: false};
     let lastAt = Date.now(), saveT = 0, tick = 0, note = null, hint = null;
     const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LOG, JSON.stringify(rec)); } catch (e) {} }, 300); };
     const drop = el => { if (el) el.remove(); return null; };
@@ -81,14 +104,26 @@
       if (!text) return;
       lastAt = Date.now(); hint = drop(hint);
       rec.lines.push(text); if (rec.lines.length > 6) rec.lines.shift();
-      if ((kind === "throw" || ERR.test(text)) && !NOT_ERR.test(text)){
-        rec.err = text;
-        if (!rec.started && (kind === "throw" || FATAL.test(text))) show("error");
+      if (isErr(kind, text)){
+        rec.err = text; if (!rec.err1) rec.err1 = text;
+        /* a rejected promise is often harmless (a sound that couldn't play, a server that didn't answer): kept for the report only */
+        if (CRASH.test(text)){ rec.crashed = true; show("error"); }
+        else if (!rec.started && (FATAL.test(text) || (kind === "throw" && !rec.played))) show("error");
       }
-      if (!rec.started && STARTED.test(text)){ rec.started = true; stop(); if (note && note.dataset.kind === "stuck") note = drop(note); }
+      if (!rec.started && STARTED.test(text)){ rec.started = true; stop(); }
+      /* the game moved on after being called stuck: take the note away, and keep watching if it still hasn't started */
+      if (note && note.dataset.kind === "stuck"){ note = drop(note); rec.stalled = false; if (!rec.started && !rec.played) start(); }
       save();
     };
-    /* hook the game's window each time a new document commits in the frame (the first one is about:blank) */
+    /* once the person clicks or types in the game, they're playing it: stop watching for "stuck" */
+    const touched = () => {
+      if (rec.played) return;
+      rec.played = true; stop(); save();
+      if (note && note.dataset.kind === "stuck"){ note = drop(note); rec.stalled = false; }
+    };
+    /* hook the game's window each time a new document commits in the frame (the first one is about:blank).
+       While the page loads this runs every few ms, so the console is wrapped before the game's own scripts
+       keep a copy of console.log (the older ports do, and their lines were missed when hooked at "load") */
     const hook = () => {
       let w; try { w = frame.contentWindow; if (!w || w.__featherWatch || w.location.href === "about:blank") return; } catch (e) { return; }
       w.__featherWatch = true;
@@ -97,36 +132,40 @@
         w.console[k] = function () { try { line(k, Array.prototype.map.call(arguments, fmtArg).join(" ")); } catch (e) {} return orig.apply(this, arguments); };
       }
       w.addEventListener("error", e => line("throw", e.error ? fmtArg(e.error) : e.message));
-      w.addEventListener("unhandledrejection", e => line("throw", "Unhandled: " + fmtArg(e.reason)));
+      w.addEventListener("unhandledrejection", e => line("reject", "Unhandled: " + fmtArg(e.reason)));
+      for (const ev of ["pointerdown", "keydown", "touchstart"]) w.addEventListener(ev, touched, true);
     };
+    const early = setInterval(hook, 15);
     /* the quiet minute counts from when the game page has loaded (the download before it has its own progress bar) */
     let loaded = false;
-    frame.addEventListener("load", () => { hook(); try { if (frame.contentWindow.location.href !== "about:blank" && !loaded){ loaded = true; lastAt = Date.now(); } } catch (e) {} });
+    frame.addEventListener("load", () => { hook(); try { if (frame.contentWindow.location.href !== "about:blank" && !loaded){ loaded = true; lastAt = Date.now(); setTimeout(() => clearInterval(early), 3000); } } catch (e) {} });
     const stop = () => { clearInterval(tick); tick = 0; hint = drop(hint); };
     const start = () => {
+      if (tick) return;
       lastAt = Date.now();
       tick = setInterval(() => {
         hook();
+        if (rec.started || rec.played){ stop(); return; }
         const last = rec.lines[rec.lines.length - 1] || "", quiet = Date.now() - lastAt;
-        /* waiting on the sound screen: point at it instead of calling it stuck */
-        if (SOUND_GATE.test(last)){
-          if (!hint && quiet > 4000){
-            hint = document.createElement("div"); hint.className = "gwarn hint"; hint.setAttribute("role", "status");
-            hint.innerHTML = "<p>Click the game once to start it. It's waiting for a click to turn the sound on.</p>";
-            wrap.appendChild(hint);
-          }
-          return;
+        if (!loaded) return;
+        /* quiet for a few seconds: it may be waiting on a click (sound screen), so say so before anything else */
+        if (!hint && !note && quiet > (SOUND_GATE.test(last) ? 4000 : HINT_MS)){
+          hint = document.createElement("div"); hint.className = "gwarn hint"; hint.setAttribute("role", "status");
+          hint.innerHTML = SOUND_GATE.test(last) ? "<p>Click the game once to start it. It's waiting for a click to turn the sound on.</p>"
+            : "<p>Still loading. If the game shows \"press any key\" or looks paused, click it once.</p>";
+          wrap.appendChild(hint);
         }
-        if (loaded && quiet > QUIET_MS){ rec.stalled = true; save(); show("stuck"); }
+        /* a game that hasn't logged anything at all is most likely on that screen too (the older ports log nothing before it) */
+        if (quiet > QUIET_MS && last && !SOUND_GATE.test(last)){ rec.stalled = true; save(); show("stuck"); }
       }, 500);
     };
     start();
     function show(kind){
-      if (note) return;
+      if (note){ if (kind !== "error" || note.dataset.kind === "error") return; note = drop(note); }
       stop();
       note = document.createElement("div");
       note.className = "gwarn"; note.dataset.kind = kind; note.setAttribute("role", "alert");
-      const head = kind === "error" ? esc(opt.name) + " stopped with an error" : esc(opt.name) + " looks stuck";
+      const head = kind === "error" ? esc(opt.name) + (rec.crashed ? " crashed" : " stopped with an error") : esc(opt.name) + " looks stuck";
       const body = kind === "error" ? `<code>${esc(clip(rec.err, 160))}</code>` : "Nothing has happened for a minute while it starts. It may still finish, or it may not work on this device.";
       const alt = opt.alt ? `<a class="btn play sm" href="${esc(opt.alt.href)}">Try the ${esc(opt.alt.label)} build</a>` : "";
       note.innerHTML = `<strong>${head}</strong><p>${body}</p><div class="gw-acts">${alt}<button class="btn ghost sm" type="button" data-gw="report">Report it</button><button class="btn ghost sm" type="button" data-gw="close">${kind === "error" ? "Close" : "Keep waiting"}</button></div>`;
@@ -137,7 +176,7 @@
         if (b.dataset.gw === "close"){
           note = drop(note);
           /* still starting: keep watching, so a stuck game gets the note again after another quiet minute */
-          if (kind === "stuck" && !rec.started){ rec.stalled = false; save(); start(); }
+          if (kind === "stuck" && !rec.started && !rec.played){ rec.stalled = false; save(); start(); }
         }
       });
       wrap.appendChild(note);

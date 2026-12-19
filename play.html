@@ -63,7 +63,7 @@
 <script src="js/launcher.js?v=45"></script>
 <script src="js/dropdown.js?v=1"></script>
 <script src="js/client-sizes.js"></script>
-<script src="js/gameload.js?v=3"></script>
+<script src="js/gameload.js?v=4"></script>
 <script>
 {
 const {$, $$, esc, slug, buildSlug, findBuild, playHref, list, byId, bySlug, state, store, build, paint, setBg, setStatus, launch, toast, renderUser, ICON, groups} = window.L;
@@ -94,9 +94,11 @@ if (!hit){
   } else if (b.local){
     /* FeatherLauncher loading screen while the game downloads and starts (js/gameload.js) */
     L_countPlay(v, b);
-    /* if a WASM build won't start, the note over it offers the same version's JS build (js/gameload.js) */
-    const jsB = /WASM/i.test(b.label || "") ? v.builds.find(x => x !== b && x.local && !x.isolated && (x.ver || "") === (b.ver || "") && /^JS$/i.test(x.label || "")) : null;
-    const alt = jsB ? {label: "JS", href: "play.html" + (join ? "?join=" + encodeURIComponent(join) : "") + "#" + buildSlug(v, jsB)} : null;
+    /* if a build won't start or crashes, the note over it offers the same version's other build (js/gameload.js) */
+    const other = /^(WASM|JS)$/i.test(b.label || "") ? (/WASM/i.test(b.label) ? "JS" : "WASM") : "";
+    /* the same version's other build: JS when WASM won't start, WASM when JS runs out of memory or crashes */
+    const jsB = other ? v.builds.find(x => x !== b && x.local && !x.isolated && (x.ver || "") === (b.ver || "") && (x.label || "").toUpperCase() === other) : null;
+    const alt = jsB ? {label: other, href: "play.html" + (join ? "?join=" + encodeURIComponent(join) : "") + "#" + buildSlug(v, jsB)} : null;
     const frame = L_mountGame(wrap, {name: v.name, sub: L.bName(b), src, id: buildSlug(v, b), versionId: v.id, alt});
     $("#gNew").href = "launch.html" + (join ? "?join=" + encodeURIComponent(join) : "") + "#" + buildSlug(v, b);
     /* Keep keyboard focus in the game. The game blocks the browser's normal "click to focus",

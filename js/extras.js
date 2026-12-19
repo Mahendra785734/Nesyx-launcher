@@ -297,8 +297,9 @@ function report(){
   if (g && g.vid === v.id){
     const used = lines.slice(6).join("\n").length, room = 590 - used;
     const last = g.lines[g.lines.length - 1] || "nothing logged";
-    const how = g.started ? "reached the game" : g.stalled ? "stuck after: " + last : g.err && g.err === last ? "" : "last line: " + last;
-    const t = `- Game (${g.sub || g.id}): ` + [how, g.err ? "Error: " + g.err : ""].filter(Boolean).join(" · ");
+    const how = (g.crashed ? "crashed · " : "") + (g.started ? "reached the game" : g.played ? "player had clicked in the game" : g.stalled ? "stuck after: " + last : g.err && g.err === last ? "" : "last line: " + last);
+    /* the first error is usually the cause; the last one is often only the crash it led to */
+    const t = `- Game (${g.sub || g.id}): ` + [how, g.err1 && g.err1 !== g.err ? "First error: " + g.err1 : "", g.err ? "Error: " + g.err : ""].filter(Boolean).join(" · ");
     if (room > 40) lines.push(t.length > room ? t.slice(0, room - 1) + "…" : t);
   }
   return {title: `${what}: ${kind}`, body: lines.join("\n"), v: v ? v.id : "launcher", b: b ? bName(b) : "", kind, what,
