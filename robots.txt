@@ -4,4 +4,4 @@ Allow: /
 Disallow: /clients/
 Disallow: /api/
 
-Sitemap: https://featherlauncher.eaglercraftlaunchers.workers.dev/sitemap.xml
+Sitemap: https://featherlauncher.pages.dev/sitemap.xml

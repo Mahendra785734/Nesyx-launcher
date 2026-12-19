@@ -2,7 +2,7 @@
 
 **Every Eaglercraft version in one launcher.** Pick any version, from the newest update back to Indev, and play it straight in your browser. No downloads, no installs. It works on Chromebooks, laptops, computers anything that has a browser.
 
-**Play now:** [featherlauncher.eaglercraftlaunchers.workers.dev](https://featherlauncher.eaglercraftlaunchers.workers.dev) · [eaglercraftlaunchers.github.io/featherlauncher](https://eaglercraftlaunchers.github.io/featherlauncher)
+**Play now:** [featherlauncher.pages.dev](https://featherlauncher.pages.dev) · [eaglercraftlaunchers.github.io/featherlauncher](https://eaglercraftlaunchers.github.io/featherlauncher)
 
 ![FeatherLauncher home page](screenshots/home.png)
 
@@ -42,7 +42,7 @@ FeatherLauncher is a fan-made project. It isn't affiliated with Mojang or Micros
 
 ## Hosting
 
-The site runs on **Cloudflare**, built from `main`. Either Cloudflare setup works:
+The site runs on **Cloudflare Pages** at featherlauncher.pages.dev, built from `main`. A Cloudflare Worker copy (featherlauncher.eaglercraftlaunchers.workers.dev) builds from the same branch and sends visitors to Pages. Either setup works:
 
 - **Workers** (Create application > Import a repository): build command `node scripts/cf-build.mjs`, deploy command `npx wrangler deploy`. Settings are in `wrangler.jsonc`, and `worker/index.js` runs for anything that isn't a file in `dist/`.
 - **Pages**: build command `node scripts/cf-build.mjs`, build output directory `dist`. `functions/[[path]].js` runs for the paths in `dist/_routes.json`.

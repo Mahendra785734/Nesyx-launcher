@@ -1,6 +1,6 @@
-/* FeatherLauncher's main address is featherlauncher.eaglercraftlaunchers.workers.dev (Cloudflare Workers). This runs first on every launcher page
-   and only does anything on the old copies: GitHub Pages (eaglercraftlaunchers.github.io/featherlauncher/) and
-   Vercel (featherlauncher.vercel.app, paused until Jan 17 2027 for going over its free limits):
+/* FeatherLauncher's main address is featherlauncher.pages.dev (Cloudflare Pages). This runs first on every launcher page
+   and only does anything on the old copies: GitHub Pages (eaglercraftlaunchers.github.io/featherlauncher/), the Cloudflare
+   Worker copy (featherlauncher.eaglercraftlaunchers.workers.dev) and Vercel (featherlauncher.vercel.app, paused until Jan 17 2027 for going over its free limits):
    - A new visitor (nothing saved on the old address yet) is sent straight to the same page on the new site, keeping the query and #hash.
    - A returning player keeps using github.io, because the browser keeps each site's worlds, skins, settings and saved
      versions apart, and none of it would be on the new site. They get a banner instead, with a link to back up their
@@ -8,8 +8,8 @@
    "Saved anything" means any localStorage key or any IndexedDB database on the old address
    (on github.io the clientextras and versions sites share that address, so their saves count too). */
 (function () {
-  const HOME = "featherlauncher.eaglercraftlaunchers.workers.dev";
-  const OLD = {"eaglercraftlaunchers.github.io": "/featherlauncher/", "featherlauncher.vercel.app": "/"};
+  const HOME = "featherlauncher.pages.dev";
+  const OLD = {"eaglercraftlaunchers.github.io": "/featherlauncher/", "featherlauncher.eaglercraftlaunchers.workers.dev": "/", "featherlauncher.vercel.app": "/"};
   const BASE = OLD[location.hostname];
   if (!BASE || !location.pathname.startsWith(BASE)) return;
   const target = "https://" + HOME + "/" + location.pathname.slice(BASE.length) + location.search + location.hash;
