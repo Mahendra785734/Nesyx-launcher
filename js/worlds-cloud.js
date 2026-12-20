@@ -1,4 +1,4 @@
-/* FeatherLauncher cloud world backups: keeps packed worlds (js/worlds.js) in the player's own Google Drive,
+/* Nesyx Launcher cloud world backups: keeps packed worlds (js/worlds.js) in the player's own Google Drive,
    in the hidden app folder ("appDataFolder"). Only this site can see that folder; it can't see any other
    Drive file, and the player can remove it in Drive > Settings > Manage apps. Backups use the player's own
    Drive space (15 GB free per Google account), nothing in the Firebase project.
@@ -24,7 +24,7 @@
       return Object.assign(new Error("Cloud backups aren't switched on for this site yet (the Google Drive API is off)."), {code: "api-off"});
     if (/insufficient|PERMISSION_DENIED/i.test(reason) || r.status === 403 && /scope/i.test(er && er.message || "")) {
       acct().dropToken(SCOPE);
-      return Object.assign(new Error("FeatherLauncher wasn't allowed to use its Drive folder. Try again and tick the Google Drive box."), {code: "no-scope"});
+      return Object.assign(new Error("Nesyx Launcher wasn't allowed to use its Drive folder. Try again and tick the Google Drive box."), {code: "no-scope"});
     }
     if (/storageQuotaExceeded/i.test(reason)) return Object.assign(new Error("Your Google Drive is full."), {code: "full"});
     return Object.assign(new Error("Google Drive said: " + (er && er.message || "HTTP " + r.status)), {code: "http-" + r.status});

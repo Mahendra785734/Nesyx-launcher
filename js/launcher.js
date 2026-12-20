@@ -108,7 +108,7 @@ const app = $(".app");
 app.insertAdjacentHTML("afterbegin", `
   <div class="bg" aria-hidden="true"><canvas id="bgA"></canvas><canvas id="bgB" style="opacity:0"></canvas></div>
   <nav class="rail" aria-label="Launcher">
-    <a href="index.html" aria-label="FeatherLauncher home"><img class="logo" src="images/logo.png" alt="FeatherLauncher"></a>
+    <a href="index.html" aria-label="Nesyx Launcher home"><span class="brand-mark" aria-hidden="true">N</span><span class="brand-word">NESYX</span></a>
     <div class="rgroup"><a class="ibtn" href="settings.html#profile" aria-label="Settings" data-tip="Settings"${cur("settings")}>${ICON.gear}</a><button class="ibtn" type="button" id="railSearch" aria-label="Search (Ctrl K)" data-tip="Search  ·  Ctrl K" aria-keyshortcuts="Control+K /">${ICON.search}</button></div>
     <div class="navg">
     <div class="rgroup"><a class="ibtn" href="index.html" aria-label="Home" data-tip="Home"${cur("home")}>${ICON.home}</a></div>
@@ -124,10 +124,10 @@ app.insertAdjacentHTML("afterbegin", `
   </nav>`);
 $(".main").insertAdjacentHTML("afterbegin", `
   <header class="top">
-    <div class="pill"><img class="pillicon" src="images/pill-icon.png" alt=""><div><small>Eaglercraft clients</small><b>${list.reduce((n, v) => n + v.builds.length, 0)} builds, ${list.length} versions</b></div></div>
+    <div class="pill"><span class="brand-pill" aria-hidden="true">N</span><div><small>NESYX LAUNCHER</small><b>${list.reduce((n, v) => n + v.builds.length, 0)} builds, ${list.length} versions</b></div></div>
     <div class="pill status" id="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8"/><path d="M12 12v7m-3-3 3 3 3-3"/></svg><div><b id="stTitle">Ready</b><small id="stSub">eaglercraft.com</small></div><span class="spin"></span></div>
     <button class="pill sbtn" type="button" id="searchBtn" aria-label="Search versions, clients, servers and mods" aria-keyshortcuts="Control+K /"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><div><small>Versions, servers, mods</small><b>Search</b></div><kbd>Ctrl K</kbd></button>
-    ${APP ? "" : `<button class="inst" type="button" id="instApp" data-tip="Installs FeatherLauncher as an app on this device.&#10;&#10;It opens in its own window, like a normal app. Every version you play is saved, so it works without the internet next time." aria-label="Install app: FeatherLauncher in its own window, and versions you've played work offline">${ICON.app}<div><small>Own window, plays offline</small><b>Install app</b></div></button>`}
+    ${APP ? "" : `<button class="inst" type="button" id="instApp" data-tip="Installs Nesyx Launcher as an app on this device.&#10;&#10;It opens in its own window, like a normal app. Every version you play is saved, so it works without the internet next time." aria-label="Install app: Nesyx Launcher in its own window, and versions you've played work offline">${ICON.app}<div><small>Own window, plays offline</small><b>Install app</b></div></button>`}
     <a class="user" href="settings.html#profile" aria-label="Edit profile"><span><b id="uName"></b><small id="uSub"></small></span><span class="avatar"><canvas id="ava" width="8" height="8"></canvas><img id="avaImg" alt="" referrerpolicy="no-referrer" hidden></span></a>
   </header>`);
 document.body.insertAdjacentHTML("beforeend", `
@@ -379,7 +379,7 @@ let installPrompt = null;
    A browser that offers the install prompt again means the app isn't installed (any more). */
 const INST = "featherapp.installed";
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; try { localStorage.removeItem(INST); } catch (err) {} });
-addEventListener("appinstalled", () => { store.set(INST, "1"); installPrompt = null; const b = $("#instApp"); if (b) b.hidden = true; toast("Installed. Open FeatherLauncher from your apps"); });
+addEventListener("appinstalled", () => { store.set(INST, "1"); installPrompt = null; const b = $("#instApp"); if (b) b.hidden = true; toast("Installed. Open Nesyx Launcher from your apps"); });
 if ($("#instApp")) $("#instApp").addEventListener("click", async () => {
   const slow = m => { toast(m); clearTimeout(toast.t); toast.t = setTimeout(() => $("#toast").classList.remove("show"), 7000); };
   if (installPrompt){ const p = installPrompt; installPrompt = null; p.prompt(); const r = await p.userChoice.catch(() => null); if (r && r.outcome !== "accepted") installPrompt = p; return; }
@@ -387,7 +387,7 @@ if ($("#instApp")) $("#instApp").addEventListener("click", async () => {
   /* Arc looks like Chrome but adds its own --arc-palette-* colours to the page; Opera and Opera GX say OPR */
   const arc = !!getComputedStyle(document.documentElement).getPropertyValue("--arc-palette-title").trim();
   const cant = "This browser can't install apps. Open the site in Chrome or Edge to install it";
-  if (store.get(INST)) slow("FeatherLauncher is already installed. Open it from your apps");
+  if (store.get(INST)) slow("Nesyx Launcher is already installed. Open it from your apps");
   else if (/iPhone|iPad|iPod/.test(ua)) slow("Tap the Share button, then Add to Home Screen");
   else if (/Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR/.test(ua)) slow("In Safari, open the File menu and pick Add to Dock");
   else if (arc || /OPR\/|Opera|Firefox|FxiOS/.test(ua)) slow(cant);

@@ -1,4 +1,4 @@
-/* FeatherLauncher app (service worker). Registered by js/launcher.js; with manifest.webmanifest it makes the
+/* Nesyx Launcher app (service worker). Registered by js/launcher.js; with manifest.webmanifest it makes the
    launcher installable ("Install app" in the top bar), so it opens in its own window.
    - Launcher pages, styles and scripts: from the network when online (so updates show straight away),
      from the saved copy when offline.
@@ -9,8 +9,8 @@
    - The Official Modpacks are asked for as clients/_modpacks/<path>: they come from GitHub's raw file server,
      which sends them as plain text, so they're handed back as web pages.
    Bump VERSION to drop the saved launcher files (saved games are kept). */
-const VERSION = "24";
-const SHELL = "feather-shell-v" + VERSION, GAMES = "feather-games-v1";
+const VERSION = "25";
+const SHELL = "nesyx-shell-v" + VERSION, GAMES = "feather-games-v1";
 const EXTRAS = "https://eaglercraftlaunchers.github.io/featherlauncher-clientextras/";
 /* keep in step with window.VERSIONS1 / VERSIONS2 in js/clients.js */
 const V1 = "https://eaglercraftlaunchers.github.io/featherlauncher-versions1/";
@@ -19,7 +19,7 @@ const V2 = "https://eaglercraftlaunchers.github.io/featherlauncher-versions2/";
 const MODPACKS = "https://raw.githubusercontent.com/BeaconLauncher/BeaconLauncher.github.io/b6ee4b09a233fa46d6ea21c7f105f6c0fbc60893/mc/modpacks/";
 const CORE = ["./", "index.html", "versions.html", "installations.html", "client.html", "play.html", "launch.html", "discover.html", "settings.html", "about.html",
   "stats.html", "friends.html", "skins.html", "worlds.html", "servers.html", "mods.html", "modpacks.html", "texturepacks.html", "manifest.webmanifest",
-  "css/launcher.css", "js/clients.js", "js/launcher.js", "js/dropdown.js", "js/client-sizes.js", "js/gameload.js", "js/offline.js", "js/servers.js",
+  "css/launcher.css", "images/app/nesyx-icon.svg", "js/clients.js", "js/launcher.js", "js/dropdown.js", "js/client-sizes.js", "js/gameload.js", "js/offline.js", "js/servers.js",
   "js/topservers.js", "js/servers-page.js", "js/hylex.js", "js/plays.js", "js/friends.js", "js/chat.js", "js/chatfilter.js", "js/skins.js", "js/gamesettings.js", "js/worlds.js", "js/worlds-cloud.js", "js/extras.js", "css/extras.css", "js/account.js", "js/account-config.js", "js/move.js",
   "data/servers.json", "data/hylex-mods.json",
   "fonts/outfit-latin.woff2", "fonts/silkscreen-400.woff2", "fonts/silkscreen-700.woff2",
@@ -30,7 +30,7 @@ self.addEventListener("install", e => {
   e.waitUntil(caches.open(SHELL).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("feather-shell-") && k !== SHELL).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith("feather-shell-") || k.startsWith("nesyx-shell-")) && k !== SHELL).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -113,7 +113,7 @@ function notSaved(){
   const text = offline ? "You're offline. Play it once while you're online and it's saved on this device, so it works without the internet next time."
     : "The download didn't finish. Check your connection (or a network filter that blocks github.io) and try again.";
   return new Response(`<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title}</title><body style="margin:0;height:100vh;display:grid;place-items:center;background:#17121f;color:#f2eefa;font:16px system-ui,sans-serif;text-align:center">
+<title>${title}</title><body style="margin:0;height:100vh;display:grid;place-items:center;background:#050505;color:#f7f7f7;font:16px system-ui,sans-serif;text-align:center">
 <div style="max-width:420px;padding:24px"><h1 style="font-size:22px;margin:0 0 10px">${title}</h1>
 <p style="color:#b8aecd;margin:0 0 18px">${text}</p>
 <button onclick="location.reload()" style="font:inherit;font-weight:600;color:#fff;background:#7c4dff;border:0;border-radius:999px;padding:10px 22px;cursor:pointer">Try again</button></div>`,

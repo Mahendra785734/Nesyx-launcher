@@ -1,4 +1,4 @@
-/* FeatherLauncher loading screen for hosted games.
+/* Nesyx Launcher loading screen for hosted games.
    L_mountGame(wrap, {name, sub, src}) shows the loading screen in `wrap`, downloads the game page
    with a progress bar, then puts the game in an iframe (served from the browser's cache) and fades
    the loading screen out once the game page has loaded. Returns the iframe. */

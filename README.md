@@ -1,10 +1,9 @@
-# FeatherLauncher
+# Nesyx Launcher
 
 **Every Eaglercraft version in one launcher.** Pick any version, from the newest update back to Indev, and play it straight in your browser. No downloads, no installs. It works on Chromebooks, laptops, computers anything that has a browser.
 
-**Play now:** [featherlauncher.pages.dev](https://featherlauncher.pages.dev) · [eaglercraftlaunchers.github.io/featherlauncher](https://eaglercraftlaunchers.github.io/featherlauncher)
+**Upstream project:** [FeatherLauncher](https://github.com/eaglercraftlaunchers/featherlauncher) · This repository contains the Nesyx Launcher fork and its monochrome redesign.
 
-![FeatherLauncher home page](screenshots/home.png)
 
 ## Features
 
@@ -15,7 +14,7 @@
 - **WASM or JS.** WASM is faster on recent Chrome, Edge and Firefox. JS works on more browsers.
 - **Servers page.** Shows the top Eaglercraft servers, ranked live by player count, with a one-click Join that asks which version to join with.
 - **Google sign-in.** Sign in and your settings (player name, profile picture, Home version and more) follow you to every device where you sign in.
-- **Install as an app.** Install app (top bar) adds FeatherLauncher to your device as an app that opens in its own window. Versions you've played are saved and work offline (`manifest.webmanifest`, `sw.js`).
+- **Install as an app.** Install app (top bar) adds Nesyx Launcher to your device as an app that opens in its own window. Versions you've played are saved and work offline (`manifest.webmanifest`, `sw.js`).
 - **Pinned and recently played.** Star any version or server to pin it to Home, next to the games you played last (synced when signed in).
 - **Search everything.** Press Ctrl K (or the search button in the sidebar) to find versions, clients, servers, mods and pages.
 - **What's new.** A short changelog pops up once after each update. Add entries at the top of `NEWS` in `js/extras.js`.
@@ -25,9 +24,7 @@
 - **Admin page.** `admin.html` (not in the menu) shows chat reports with the reported chat, problem reports, and lets the owner ban someone from sending chat messages. It only opens for an account with a document `admins/<account ID>` in Firestore, made by hand in the Firebase console; the page shows your account ID.
 - **Your profile.** Set a player name and a profile picture, and pick which version Play Now launches.
 
-![All versions](screenshots/versions.png)
 
-![Servers](screenshots/servers.png)
 
 ## What's on the site
 
@@ -39,11 +36,11 @@
 
 ---
 
-FeatherLauncher is a fan-made project. It isn't affiliated with Mojang or Microsoft.
+Nesyx Launcher is a community fork of [FeatherLauncher](https://github.com/eaglercraftlaunchers/featherlauncher). It is not affiliated with Mojang or Microsoft. Original project credits and upstream functionality are retained.
 
-## Hosting
+## Upstream hosting notes
 
-The site runs on **Cloudflare Pages** at featherlauncher.pages.dev, built from `main`. A Cloudflare Worker copy (featherlauncher.eaglercraftlaunchers.workers.dev) builds from the same branch and sends visitors to Pages. Either setup works:
+The addresses below belong to the original FeatherLauncher project, not this Nesyx fork. They are retained as technical reference only. Before publishing Nesyx, configure your own Cloudflare Pages or Workers project and set its build output and domain for this repository:
 
 - **Workers** (Create application > Import a repository): build command `node scripts/cf-build.mjs`, deploy command `npx wrangler deploy`. Settings are in `wrangler.jsonc`, and `worker/index.js` runs for anything that isn't a file in `dist/`.
 - **Pages**: build command `node scripts/cf-build.mjs`, build output directory `dist`. `functions/[[path]].js` runs for the paths in `dist/_routes.json`.

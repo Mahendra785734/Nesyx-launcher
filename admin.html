@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <script src="js/move.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin · FeatherLauncher</title>
+<title>Admin · Nesyx Launcher</title>
 <!-- seo -->
 <meta name="robots" content="noindex">
 <link rel="preload" href="fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/silkscreen-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/silkscreen-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="icon" type="image/svg+xml" href="images/app/nesyx-icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#17121f">
-<link rel="stylesheet" href="css/launcher.css?v=56">
+<meta name="theme-color" content="#050505">
+<link rel="stylesheet" href="css/launcher.css?v=57">
 <script>document.documentElement.classList.add("boot");setTimeout(function(){document.documentElement.classList.remove("boot")},2500);try{if(localStorage.getItem("eag.theme")==="oled")document.documentElement.setAttribute("data-theme","oled");var b=localStorage.getItem("eag.bg");if(b&&b!=="classic")document.documentElement.setAttribute("data-bg",b)}catch(e){}</script>
 <style>
 .agate{text-align:center;padding:34px 22px}
@@ -88,7 +88,7 @@ async function list(col, order){
 }
 async function start(){
   const a = window.EAG_ACCOUNT;
-  if (!a || !a.enabled) return gate("Not available", "<p>Sign-in is turned off on this copy of FeatherLauncher.</p>");
+  if (!a || !a.enabled) return gate("Not available", "<p>Sign-in is turned off on this copy of Nesyx Launcher.</p>");
   if (!a.ready) return;
   if (!a.user) return gate("Sign in", "<p>Sign in with the owner's Google account.</p>", true);
   if (!F()) return setTimeout(start, 100);

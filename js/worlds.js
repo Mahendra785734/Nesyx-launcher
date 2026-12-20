@@ -1,4 +1,4 @@
-/* FeatherLauncher world backups: finds singleplayer worlds that clients saved in this site's browser storage,
+/* Nesyx Launcher world backups: finds singleplayer worlds that clients saved in this site's browser storage,
    packs one into a single file, and puts a packed world back.
 
    How the clients save worlds (checked in a real browser, Dec 2026):
@@ -178,7 +178,7 @@
   async function unpack(blob) {
     let b = new Uint8Array(await blob.arrayBuffer());
     if (b[0] === 0x1f && b[1] === 0x8b) b = await gunzip(b);
-    if (MAGIC.some((x, i) => b[i] !== x)) throw new Error("That isn't a FeatherLauncher world backup.");
+    if (MAGIC.some((x, i) => b[i] !== x)) throw new Error("That isn't a Nesyx Launcher world backup.");
     const n = new DataView(b.buffer, b.byteOffset).getUint32(5);
     const meta = JSON.parse(new TextDecoder().decode(b.subarray(9, 9 + n)));
     let p = 9 + n;

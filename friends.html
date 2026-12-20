@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <script src="js/move.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Friends · FeatherLauncher</title>
+<title>Friends · Nesyx Launcher</title>
 <!-- seo -->
 <meta name="robots" content="noindex">
 <link rel="preload" href="fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/silkscreen-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/silkscreen-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="icon" type="image/svg+xml" href="images/app/nesyx-icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#17121f">
+<meta name="theme-color" content="#050505">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-<link rel="stylesheet" href="css/launcher.css?v=56">
+<link rel="stylesheet" href="css/launcher.css?v=57">
 <script>document.documentElement.classList.add("boot");setTimeout(function(){document.documentElement.classList.remove("boot")},2500);try{var n=navigator,pf=localStorage.getItem("featherapp.perf")||"auto";if(pf==="on"||pf==="auto"&&(localStorage.getItem("featherapp.slow")==="1"||n.deviceMemory&&n.deviceMemory<=4||n.hardwareConcurrency&&n.hardwareConcurrency<=2||n.connection&&n.connection.saveData))document.documentElement.classList.add("lite")}catch(e){}try{if(localStorage.getItem("eag.theme")==="oled")document.documentElement.setAttribute("data-theme","oled");var b=localStorage.getItem("eag.bg");if(b&&b!=="classic")document.documentElement.setAttribute("data-bg",b)}catch(e){}</script>
 <style>
 .fgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
@@ -95,6 +95,7 @@ html[data-theme="oled"] .cform textarea{background:#000}
 .confirm .cbox.wide{max-width:440px}
 @media (max-width:600px){.chat{width:100vw;border-left:0}}
 </style>
+<style>/* Nesyx presence indicators */ .fava b.online,.fava b.playing{background:#fff!important;box-shadow:0 0 8px #ffffff55}</style>
 </head>
 <body data-page="friends" data-bg="images/home-bg.png">
 <div class="app">
@@ -243,7 +244,7 @@ function gate(text, sub){
 }
 async function refresh(){
   const a = window.EAG_ACCOUNT;
-  if (!a || !a.enabled) return gate("Friends aren't available", "Sign-in is turned off on this copy of FeatherLauncher.");
+  if (!a || !a.enabled) return gate("Friends aren't available", "Sign-in is turned off on this copy of Nesyx Launcher.");
   if (!a.ready) return;
   $("#gateIn").hidden = !!a.user;
   if (!a.user) return gate("Sign in to add friends", "Friends use your Google account, so they can find you on any device. Only people you add can see when you're online.");
@@ -412,7 +413,7 @@ function reportDialog(f){
   const nm = esc(f.name || "this person");
   document.body.insertAdjacentHTML("beforeend", `<div class="confirm" role="dialog" aria-modal="true" aria-labelledby="rpT"><div class="cbox wide">
     <h2 id="rpT">Report ${nm}</h2>
-    <p>The last messages in this chat are sent to the FeatherLauncher owner to check. ${nm} isn't told who reported them.</p>
+    <p>The last messages in this chat are sent to the Nesyx Launcher owner to check. ${nm} isn't told who reported them.</p>
     <form class="rform" id="rpF">
       ${REASONS.map((r, i) => `<label><input type="radio" name="why" value="${esc(r)}"${i ? "" : " checked"}> ${esc(r)}</label>`).join("")}
       <textarea id="rpNote" maxlength="500" placeholder="Anything else? (optional)" aria-label="More details (optional)"></textarea>
@@ -451,3 +452,4 @@ document.addEventListener("eag-friends-loaded", () => {
 </script>
 </body>
 </html>
+

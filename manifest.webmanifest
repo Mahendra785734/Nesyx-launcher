@@ -1,16 +1,19 @@
 {
-  "name": "FeatherLauncher",
-  "short_name": "FeatherLauncher",
+  "name": "Nesyx Launcher",
+  "short_name": "Nesyx",
   "description": "Every Eaglercraft version in one launcher.",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#17121f",
-  "theme_color": "#17121f",
+  "background_color": "#050505",
+  "theme_color": "#050505",
   "icons": [
-    {"src": "images/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "images/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "images/app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "images/app/nesyx-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }

@@ -47,7 +47,7 @@ function openJoin(sv){
   $("#jList").innerHTML = gs.map(g => `<p class="jfam">${esc(g.f.id)}${g.named ? ` <span class="jok">Listed by ${esc(sv.name)}</span>` : ""}</p>` + g.items.map(o => {
     const label = o.b.ver && o.b.ver !== o.v.id ? o.b.ver : "";
     return `<button type="button" class="jver${o.key === last ? " on" : ""}" data-jv="${esc(o.key)}">
-      <b>${esc(o.v.name)}${label ? ` <em>${esc(label)}</em>` : ""}</b><small>${o.vanilla ? "Vanilla" : esc((window.EDITIONS || []).find(e => e.id === o.v.edition)?.name || "Modded") + " client"} · Hosted on FeatherLauncher</small></button>`;
+      <b>${esc(o.v.name)}${label ? ` <em>${esc(label)}</em>` : ""}</b><small>${o.vanilla ? "Vanilla" : esc((window.EDITIONS || []).find(e => e.id === o.v.edition)?.name || "Modded") + " client"} · Hosted on Nesyx Launcher</small></button>`;
   }).join("")).join("");
   const d = $("#jdlg"); d.showModal ? d.showModal() : d.setAttribute("open", "");
   ($(".jver.on") || $(".jver")).focus();

@@ -4,30 +4,28 @@
 <meta charset="utf-8">
 <script src="js/move.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Back Up Eaglercraft Worlds · FeatherLauncher</title>
+<title>Back Up Eaglercraft Worlds · Nesyx Launcher</title>
 <!-- seo -->
 <meta name="description" content="Back up your Eaglercraft singleplayer worlds to your Google Drive or a file, and restore them on any device.">
-<link rel="canonical" href="https://featherlauncher.pages.dev/worlds.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="FeatherLauncher">
-<meta property="og:title" content="Back Up Eaglercraft Worlds · FeatherLauncher">
+<meta property="og:site_name" content="Nesyx Launcher">
+<meta property="og:title" content="Back Up Eaglercraft Worlds · Nesyx Launcher">
 <meta property="og:description" content="Back up your Eaglercraft singleplayer worlds to your Google Drive or a file, and restore them on any device.">
-<meta property="og:url" content="https://featherlauncher.pages.dev/worlds.html">
-<meta property="og:image" content="https://featherlauncher.pages.dev/screenshots/home.png">
-<meta property="og:image:width" content="1280">
-<meta property="og:image:height" content="760">
+<meta property="og:image" content="https://raw.githubusercontent.com/Mahendra785734/Nesyx-launcher/nesyx-monochrome-theme/images/app/nesyx-icon.svg">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Back Up Eaglercraft Worlds · FeatherLauncher">
+<meta name="twitter:title" content="Back Up Eaglercraft Worlds · Nesyx Launcher">
 <meta name="twitter:description" content="Back up your Eaglercraft singleplayer worlds to your Google Drive or a file, and restore them on any device.">
-<meta name="twitter:image" content="https://featherlauncher.pages.dev/screenshots/home.png">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/Mahendra785734/Nesyx-launcher/nesyx-monochrome-theme/images/app/nesyx-icon.svg">
 <link rel="preload" href="fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/silkscreen-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/silkscreen-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#17121f">
+<meta name="theme-color" content="#050505">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-<link rel="stylesheet" href="css/launcher.css?v=56">
+<link rel="stylesheet" href="css/launcher.css?v=57">
 <script>document.documentElement.classList.add("boot");setTimeout(function(){document.documentElement.classList.remove("boot")},2500);try{var n=navigator,pf=localStorage.getItem("featherapp.perf")||"auto";if(pf==="on"||pf==="auto"&&(localStorage.getItem("featherapp.slow")==="1"||n.deviceMemory&&n.deviceMemory<=4||n.hardwareConcurrency&&n.hardwareConcurrency<=2||n.connection&&n.connection.saveData))document.documentElement.classList.add("lite")}catch(e){}try{if(localStorage.getItem("eag.theme")==="oled")document.documentElement.setAttribute("data-theme","oled");var b=localStorage.getItem("eag.bg");if(b&&b!=="classic")document.documentElement.setAttribute("data-bg",b)}catch(e){}</script>
 <style>
 body[data-page="worlds"] .page{margin-inline:auto;width:100%;max-width:1150px}
@@ -82,7 +80,7 @@ body[data-page="worlds"] .page{margin-inline:auto;width:100%;max-width:1150px}
           <div id="locList" aria-live="polite"><p class="wempty">Looking for worlds...</p></div>
           <p class="wmsg" id="locMsg" role="status" hidden></p>
           <p class="wnote">Close any game tab before backing up or restoring. Worlds from clients that open on eaglercraft.com or another site are saved there, so they don't show up here. <a href="#" id="howWhy">Why?</a></p>
-          <p class="wnote" id="whyMore" hidden>Your browser keeps each website's saves separate. This page can see the worlds of every client that runs inside FeatherLauncher on <b id="siteNm"></b>. Worlds on another FeatherLauncher address (like the github.io or vercel.app one) are separate too, and a cloud backup is the easy way to move them over.</p>
+          <p class="wnote" id="whyMore" hidden>Your browser keeps each website's saves separate. This page can see the worlds of every client that runs inside Nesyx Launcher on <b id="siteNm"></b>. Worlds on another Nesyx Launcher address (like the github.io or vercel.app one) are separate too, and a cloud backup is the easy way to move them over.</p>
         </div>
         <div class="panel" id="cloudP">
           <div class="whead"><h2>In your Google Drive</h2><small id="cloudN"></small></div>
@@ -100,7 +98,7 @@ body[data-page="worlds"] .page{margin-inline:auto;width:100%;max-width:1150px}
           <div id="cloudMain" hidden>
             <div id="cloudList" aria-live="polite"></div>
             <p class="wmsg" id="cloudMsg" role="status" hidden></p>
-            <p class="wnote" id="cloudNote">Backups go in a hidden FeatherLauncher folder in your Google Drive and use your Drive space (15 GB free). FeatherLauncher can't see any of your other files. The newest 5 backups of each world are kept.</p>
+            <p class="wnote" id="cloudNote">Backups go in a hidden Nesyx Launcher folder in your Google Drive and use your Drive space (15 GB free). Nesyx Launcher can't see any of your other files. The newest 5 backups of each world are kept.</p>
           </div>
           <div class="wtools">
             <button class="btn ghost sm" type="button" id="fileIn">Restore from a file</button><input type="file" id="fileInp" accept=".flworld,application/octet-stream" class="sr">
@@ -138,7 +136,7 @@ const latest = w => cloud && cloud.find(b => b.db === w.db && b.root === w.root)
 /* ---------- this device ---------- */
 function renderLocal(){
   $("#locN").textContent = local.length ? local.length + (local.length === 1 ? " world" : " worlds") : "";
-  if (!local.length) { $("#locList").innerHTML = `<p class="wempty">No singleplayer worlds here yet. Make one in any version that runs in FeatherLauncher and it shows up here.</p>`; return; }
+  if (!local.length) { $("#locList").innerHTML = `<p class="wempty">No singleplayer worlds here yet. Make one in any version that runs in Nesyx Launcher and it shows up here.</p>`; return; }
   let html = "", last = "";
   for (const [i, w] of local.entries()) {
     if (w.label !== last) { html += `<p class="wgroup">${esc(w.label)}</p>`; last = w.label; }
@@ -162,13 +160,13 @@ function renderCloud(){
   const gate = (title, text, perks, btn) => { $("#gateT").textContent = title; $("#gatePerks").hidden = !perks; $("#gateIn").hidden = !btn;
     const p = $("#gateP"); p.hidden = !text; p.textContent = text || ""; };
   if (!a || !a.ready) return gate("Checking your account...", "", false, false);
-  if (!a.enabled) return gate("Cloud backups aren't available", "Sign-in is turned off on this copy of FeatherLauncher. You can still save worlds as files.", false, false);
+  if (!a.enabled) return gate("Cloud backups aren't available", "Sign-in is turned off on this copy of Nesyx Launcher. You can still save worlds as files.", false, false);
   if (!on && a.error) return gate("Sign-in couldn't load", "If you use an ad blocker, turn it off for this site and reload. You can still save worlds as files.", false, false);
   if (!on) return gate("Sign in to back up your worlds", "", true, true);
   if (!cloud) {
     $("#cloudN").textContent = "";
     $("#cloudList").innerHTML = cloudErr ? `<p class="wempty">${esc(cloudErr)}</p><div class="wtools"><button class="btn play sm" type="button" id="cloudLoad">Try again</button></div>`
-      : `<p class="wempty">Connect your Google Drive to see your backups and make new ones. Google asks once to let FeatherLauncher use its own hidden folder.</p><div class="wtools"><button class="btn play sm" type="button" id="cloudLoad">Connect Google Drive</button></div>`;
+      : `<p class="wempty">Connect your Google Drive to see your backups and make new ones. Google asks once to let Nesyx Launcher use its own hidden folder.</p><div class="wtools"><button class="btn play sm" type="button" id="cloudLoad">Connect Google Drive</button></div>`;
     return;
   }
   const total = cloud.reduce((n, b) => n + b.bytes, 0);

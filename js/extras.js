@@ -77,7 +77,7 @@ const NEWS = [
   {id: "2026-12-07-worlds", title: "Cloud world backups", items: [
     "New Worlds page: back up your singleplayer worlds to your Google Drive in one click.",
     "Restore them on any computer or Chromebook, or after clearing your browser.",
-    "Works with every version that runs inside FeatherLauncher. Sign in with Google to use it."
+    "Works with every version that runs inside Nesyx Launcher. Sign in with Google to use it."
   ]},
   {id: "2026-12-07-skins", title: "Skins", items: [
     "New Skins page: upload a skin, pick a starter skin like Steve or Alex, or copy a Minecraft player's skin.",
@@ -97,7 +97,7 @@ const NEWS = [
   {id: "2026-12-06", title: "Discover, the app and the OLED theme", items: [
     "Discover: mods from Hylex and Eaglerinth, texture packs, and the top servers in one place.",
     "Join a server with any client that can join it, grouped by Minecraft version.",
-    "Install FeatherLauncher as an app. Versions you've played work offline.",
+    "Install Nesyx Launcher as an app. Versions you've played work offline.",
     "OLED theme in Settings: pure black with a mint accent.",
     "Play stats show which clients get played the most."
   ]}
@@ -131,7 +131,7 @@ document.body.insertAdjacentHTML("beforeend", `
       <label class="xfield"><span>Tell us what happened</span><textarea id="repD" rows="3" maxlength="1200" required aria-describedby="repDw repDh" placeholder="What were you doing, and what did you see? Error messages help a lot."></textarea><small class="rwarn" id="repDw">Please be specific and explain your problem properly, or we will not take action on it.</small><small class="rhint" id="repDh" aria-live="polite"></small></label>
       <p class="rinfo" id="repInfo"></p>
       <div class="xacts"><button class="sdet" type="button" id="repCopy">Copy report</button><button class="sjoin" type="submit" id="repSend">Send report</button></div>
-      <p class="rnote" id="repNote">No account needed. Reports go straight to the FeatherLauncher team.</p>
+      <p class="rnote" id="repNote">No account needed. Reports go straight to the Nesyx Launcher team.</p>
     </form>
   </dialog>`);
 document.addEventListener("click", e => {
@@ -166,7 +166,7 @@ const PAGES = [
   {t: "World backups", s: "Back up singleplayer worlds to Google Drive", h: "worlds.html", k: "worlds world backup restore save saves singleplayer cloud drive export import"},
   {t: "Play stats", s: "Which clients get played most", h: "stats.html", k: "statistics popular counter"},
   {t: "About and help", s: "Blank screens, offline play, where worlds are saved", h: "about.html", k: "help faq wasm js offline worlds"},
-  {t: "What's new", s: "Latest changes to FeatherLauncher", act: "news", k: "changelog updates news"},
+  {t: "What's new", s: "Latest changes to Nesyx Launcher", act: "news", k: "changelog updates news"},
   {t: "Report a problem", s: "Tell us when something's broken", act: "report", k: "bug broken feedback issue help contact"}
 ];
 const norm = x => String(x || "").toLowerCase().replace(/['’]/g, "");
@@ -350,7 +350,7 @@ const githubUrl = r => `https://github.com/${REPORT_REPO}/issues/new?labels=bug&
 function failed(on){
   $("#repSend").textContent = on ? "Report on GitHub" : "Send report"; $("#repSend").dataset.gh = on ? "1" : "";
   $("#repNote").textContent = on ? "Couldn't send it right now. You can report it on GitHub instead (needs a free account), or press Copy report and send it to us another way."
-    : "No account needed. Reports go straight to the FeatherLauncher team.";
+    : "No account needed. Reports go straight to the Nesyx Launcher team.";
   $("#repNote").classList.toggle("bad", on);
 }
 $("#repForm").addEventListener("submit", async e => {

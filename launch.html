@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <script src="js/move.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FeatherLauncher</title>
+<title>Nesyx Launcher</title>
 <!-- seo -->
 <meta name="robots" content="noindex">
 <link rel="preload" href="fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="icon" type="image/svg+xml" href="images/app/nesyx-icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#17121f">
+<meta name="theme-color" content="#050505">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-<link rel="stylesheet" href="css/launcher.css?v=56">
+<link rel="stylesheet" href="css/launcher.css?v=57">
 <script>try{var n=navigator,pf=localStorage.getItem("featherapp.perf")||"auto";if(pf==="on"||pf==="auto"&&(localStorage.getItem("featherapp.slow")==="1"||n.deviceMemory&&n.deviceMemory<=4||n.hardwareConcurrency&&n.hardwareConcurrency<=2||n.connection&&n.connection.saveData))document.documentElement.classList.add("lite")}catch(e){}try{if(localStorage.getItem("eag.theme")==="oled")document.documentElement.setAttribute("data-theme","oled")}catch(e){}</script>
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#game{position:fixed;inset:0}</style>
 </head>
 <body>
 <!-- A hosted game on its own in this tab (used when "Open inside launcher" is off), with the
-     FeatherLauncher loading screen while it downloads. launch.html?join=wss://...#build-slug -->
+     Nesyx Launcher loading screen while it downloads. launch.html?join=wss://...#build-slug -->
 <div id="game"></div>
 <script src="js/clients.js"></script>
 <script src="js/client-sizes.js"></script>
@@ -36,7 +36,7 @@
   const {v, b} = hit;
   /* Bedrock and other builds that need their own tab can't run in a frame: go straight to the game */
   if (b.isolated){ location.replace(L_isoHref(b)); return; }
-  document.title = v.name + " · FeatherLauncher";
+  document.title = v.name + " · Nesyx Launcher";
   const join = new URLSearchParams(location.search).get("join");
   const src = join && /^wss?:\/\//i.test(join) ? b.local + "?joinServer=" + encodeURIComponent(join) : b.local;
   const wrap = document.getElementById("game");

@@ -1,4 +1,4 @@
-/* FeatherLauncher skins: one skin, saved into every client that keeps its skin where the launcher can reach it.
+/* Nesyx Launcher skins: one skin, saved into every client that keeps its skin where the launcher can reach it.
    Eaglercraft clients keep the player profile (username, chosen skin, custom skins, capes) in localStorage under
    "<namespace>.p" as base64 NBT: gzipped in EaglercraftX 1.8.8 / 1.12.2 and their clients, plain in Eaglercraft 26.x.
    Fields: presetSkin (int, -1 = use a custom skin), customSkin (int, index in skins), username (string),
@@ -130,7 +130,7 @@
     if (prof ? prof.gz : t.gz) bytes = await gzip(bytes);
     localStorage.setItem(t.ns + ".p", toB64(bytes));
   }
-  /* takes the FeatherLauncher skin back out of one client family's profile */
+  /* takes the Nesyx Launcher skin back out of one client family's profile */
   async function removeFrom(t) {
     let prof; try { prof = await readProfile(t.ns); } catch (e) { return; }
     if (!prof) return;
